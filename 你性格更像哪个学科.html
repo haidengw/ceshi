@@ -1,0 +1,1857 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f3ede2">
+<meta name="format-detection" content="telephone=no,email=no">
+<meta name="description" content="40 道生活日常题，测你的性格底色更像哪一科。不测成绩，不测适合，只看你处理日常的方式。">
+<title>你的性格底色，更像哪一科</title>
+<style>
+  :root{
+    --paper:#f3ede2;
+    --paper-deep:#ebe3d5;
+    --card:#fffdf8;
+    --ink:#1d1c1a;
+    --ink-2:#4a4740;
+    --ink-3:#8b857a;
+    --line:#ddd4c4;
+    --accent:#1d1c1a;
+    --accent-soft:rgba(29,28,26,.08);
+    --radius:18px;
+    --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",system-ui,-apple-system,sans-serif;
+    --serif:"Songti SC","STSong","SimSun","Noto Serif CJK SC",Georgia,serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    font-family:var(--sans);
+    background:
+      radial-gradient(1200px 600px at 15% -10%, #fbf7ef 0%, transparent 55%),
+      radial-gradient(900px 500px at 110% 110%, #efe6d6 0%, transparent 60%),
+      var(--paper);
+    color:var(--ink);
+    min-height:100vh;
+    min-height:100dvh;
+    overflow-x:hidden;
+    line-height:1.75;
+    -webkit-font-smoothing:antialiased;
+  }
+  button{touch-action:manipulation;}
+  ::selection{background:#e6dcc9;}
+  .wrap{
+    max-width:720px;margin:0 auto;
+    /* 老 WebView 兜底 */
+    padding:30px 24px 64px;
+    padding:
+      max(clamp(18px,4vw,44px), env(safe-area-inset-top, 0px))
+      clamp(18px,4.5vw,40px)
+      max(64px, calc(env(safe-area-inset-bottom, 0px) + 48px));
+    min-height:100vh;
+    min-height:100dvh;
+    display:flex;flex-direction:column;
+  }
+  .screen{display:none;animation:screenIn .55s cubic-bezier(.22,.61,.36,1) both;}
+  .screen.active{display:block;}
+  @keyframes screenIn{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:none;}}
+  .grow{flex:1;}
+
+  /* ---------------- 封面 ---------------- */
+  .brand{
+    display:flex;align-items:center;justify-content:space-between;
+    font-size:12px;letter-spacing:.22em;color:var(--ink-3);text-transform:uppercase;
+    border-bottom:1px solid var(--line);padding-bottom:14px;
+  }
+  .brand .dot{width:7px;height:7px;border-radius:50%;background:var(--ink);display:inline-block;margin-right:9px;vertical-align:1px;}
+  .cover{display:flex;flex-direction:column;flex:1;justify-content:center;padding:clamp(34px,8vh,80px) 0 30px;}
+  .cover-kicker{font-size:13px;letter-spacing:.32em;color:var(--ink-3);margin-bottom:22px;}
+  .cover-title{
+    font-family:var(--serif);font-weight:700;
+    font-size:clamp(38px,8.6vw,64px);line-height:1.18;letter-spacing:.02em;margin:0 0 12px;
+  }
+  .cover-title em{font-style:normal;position:relative;white-space:nowrap;}
+  .cover-title em::after{
+    content:"";position:absolute;left:-2%;right:-2%;bottom:6px;height:.32em;
+    background:rgba(122,90,50,.16);z-index:-1;border-radius:2px;
+  }
+  .cover-lead{font-size:15.5px;color:var(--ink-2);max-width:30em;margin:0 0 30px;}
+  .cover-lead b{font-weight:600;color:var(--ink);}
+  .facts{display:flex;gap:26px;flex-wrap:wrap;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:16px 0;margin-bottom:34px;}
+  .fact{font-size:12.5px;color:var(--ink-3);letter-spacing:.04em;}
+  .fact b{display:block;color:var(--ink);font-size:15px;font-weight:600;letter-spacing:.02em;margin-bottom:2px;}
+  .btn-main{
+    appearance:none;border:none;cursor:pointer;
+    background:var(--ink);color:#f8f3e9;
+    font-family:var(--sans);font-size:16px;font-weight:600;letter-spacing:.18em;
+    padding:18px 30px;border-radius:999px;width:100%;
+    transition:transform .18s ease,box-shadow .18s ease,background .18s ease;
+    box-shadow:0 10px 26px rgba(29,28,26,.16);
+  }
+  .btn-main:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(29,28,26,.2);}
+  .btn-main:active{transform:translateY(0);}
+  .cover-note{margin-top:16px;font-size:12px;color:var(--ink-3);text-align:center;letter-spacing:.02em;}
+
+  /* ---------------- 答题 ---------------- */
+  .quiz-top{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px;}
+  .quiz-count{font-size:12.5px;letter-spacing:.18em;color:var(--ink-3);}
+  .quiz-count b{color:var(--ink);font-size:15px;letter-spacing:.06em;}
+  .quiz-hint{font-size:12px;color:var(--ink-3);letter-spacing:.06em;}
+  .progress{height:3px;background:var(--paper-deep);border-radius:2px;overflow:hidden;margin-bottom:clamp(26px,6vh,48px);}
+  .progress i{display:block;height:100%;width:0;background:var(--ink);transition:width .45s cubic-bezier(.22,.61,.36,1);}
+  .q-card{animation:qIn .4s ease both;}
+  @keyframes qIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+  .q-title{
+    font-family:var(--serif);font-weight:700;
+    font-size:clamp(21px,4.6vw,27px);line-height:1.6;margin:0 0 26px;letter-spacing:.01em;
+  }
+  .q-options{display:flex;flex-direction:column;gap:12px;}
+  .opt{
+    display:flex;gap:14px;align-items:flex-start;
+    background:rgba(255,253,248,.72);border:1px solid var(--line);border-radius:14px;
+    padding:16px 18px;cursor:pointer;text-align:left;width:100%;
+    font-family:var(--sans);font-size:15px;line-height:1.65;color:var(--ink-2);
+    transition:background .2s ease,border-color .2s ease,transform .16s ease,box-shadow .2s ease;
+    animation:optIn .38s ease both;
+  }
+  @keyframes optIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+  .opt:nth-child(2){animation-delay:.04s;}
+  .opt:nth-child(3){animation-delay:.08s;}
+  .opt:nth-child(4){animation-delay:.12s;}
+  .opt-key{
+    flex:0 0 auto;width:26px;height:26px;border-radius:50%;
+    border:1px solid var(--line);display:flex;align-items:center;justify-content:center;
+    font-family:var(--serif);font-size:13px;color:var(--ink-3);margin-top:1px;
+    transition:all .2s ease;
+  }
+  .opt:hover{background:#fff;border-color:#c9bda7;transform:translateX(3px);box-shadow:0 6px 18px rgba(70,58,38,.07);}
+  .opt:hover .opt-key{background:var(--ink);border-color:var(--ink);color:#f8f3e9;}
+  .opt.picked{background:var(--ink);border-color:var(--ink);color:#f3ede2;}
+  .opt.picked .opt-key{background:rgba(255,255,255,.16);border-color:transparent;color:#f3ede2;}
+  .quiz-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:30px;min-height:34px;}
+  .btn-ghost{
+    appearance:none;background:none;border:none;cursor:pointer;
+    font-family:var(--sans);font-size:13px;color:var(--ink-3);letter-spacing:.06em;
+    padding:10px 2px;min-height:44px;transition:color .2s;
+  }
+  .btn-ghost:hover{color:var(--ink);}
+  .btn-ghost.hidden{visibility:hidden;}
+
+  /* ---------------- 分支选择 ---------------- */
+  .choice{display:flex;flex-direction:column;justify-content:center;min-height:70vh;padding:8vh 0;}
+  .choice-kicker{font-size:12.5px;letter-spacing:.3em;color:var(--ink-3);margin-bottom:20px;}
+  .choice-title{font-family:var(--serif);font-size:clamp(27px,6vw,38px);font-weight:700;line-height:1.4;margin:0 0 18px;}
+  .choice-text{font-size:15px;color:var(--ink-2);max-width:29em;margin:0 0 34px;}
+  .choice-btns{display:flex;flex-direction:column;gap:12px;}
+  .btn-line{
+    appearance:none;cursor:pointer;background:transparent;border:1px solid var(--line);
+    border-radius:999px;padding:16px 24px;font-family:var(--sans);font-size:15px;color:var(--ink-2);
+    transition:all .2s ease;
+  }
+  .btn-line:hover{border-color:var(--ink);color:var(--ink);background:rgba(255,255,255,.55);}
+  .btn-line small{display:block;font-size:11.5px;color:var(--ink-3);letter-spacing:.06em;margin-top:3px;}
+
+  /* ---------------- 结果 ---------------- */
+  .res-hero{text-align:center;padding:clamp(10px,4vh,34px) 0 26px;border-bottom:1px solid var(--line);}
+  .res-kicker{font-size:12px;letter-spacing:.34em;color:var(--ink-3);}
+  .res-name{
+    font-family:var(--serif);font-weight:700;
+    font-size:clamp(58px,15vw,92px);line-height:1.08;letter-spacing:.06em;
+    margin:14px 0 6px;color:var(--ink);
+    animation:nameIn .9s cubic-bezier(.22,.61,.36,1) both;
+  }
+  @keyframes nameIn{from{opacity:0;letter-spacing:.28em;transform:scale(.96);}to{opacity:1;letter-spacing:.06em;transform:none;}}
+  .res-sub{font-size:14px;color:var(--ink-2);letter-spacing:.08em;}
+  .res-sub b{font-weight:600;color:var(--ink);}
+  .res-tags{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:16px;}
+  .tag{font-size:12px;color:var(--ink-2);border:1px solid var(--line);border-radius:999px;padding:4px 13px;letter-spacing:.04em;background:rgba(255,253,248,.6);}
+  .res-badge{display:inline-block;font-size:11.5px;letter-spacing:.14em;color:#7a5a32;background:rgba(122,90,50,.1);border-radius:999px;padding:4px 12px;margin-bottom:10px;}
+  .res-change{font-size:12.5px;color:var(--ink-3);margin-top:14px;letter-spacing:.03em;}
+
+  .sec{margin-top:clamp(30px,5vh,44px);}
+  .sec-title{display:flex;align-items:baseline;gap:12px;margin:0 0 18px;}
+  .sec-title h2{font-family:var(--serif);font-size:20px;font-weight:700;margin:0;letter-spacing:.04em;}
+  .sec-title span{font-size:11.5px;letter-spacing:.2em;color:var(--ink-3);}
+  .card{background:rgba(255,253,248,.72);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(20px,4vw,30px);}
+  .prose p{margin:0 0 15px;font-size:14.8px;color:var(--ink-2);line-height:1.95;}
+  .prose p:last-child{margin-bottom:0;}
+  .prose b{color:var(--ink);}
+  .prose .mark{color:var(--ink);font-weight:600;}
+  .prose .lead{font-size:15.6px;color:var(--ink);}
+  .prose .quote{
+    margin:22px 0 0;padding:16px 18px;border-left:2px solid #cabfa9;background:rgba(240,233,219,.55);
+    font-family:var(--serif);font-size:15px;color:var(--ink-2);border-radius:0 12px 12px 0;
+  }
+
+  .bars{display:flex;flex-direction:column;gap:13px;}
+  .bar-row{display:grid;grid-template-columns:46px 1fr 54px;align-items:center;gap:12px;}
+  .bar-name{font-size:13.5px;letter-spacing:.08em;color:var(--ink-2);}
+  .bar-row.top .bar-name{font-weight:700;color:var(--ink);}
+  .bar-track{height:7px;border-radius:99px;background:var(--paper-deep);overflow:hidden;}
+  .bar-fill{height:100%;width:0;border-radius:99px;background:var(--ink);transition:width 1.1s cubic-bezier(.22,.61,.36,1);}
+  .bar-row.top .bar-fill{background:var(--accent);}
+  .bar-val{font-size:11.5px;color:var(--ink-3);letter-spacing:.06em;text-align:right;}
+
+  .radar-box{display:flex;justify-content:center;padding:6px 0 2px;width:100%;}
+  .radar-box canvas{width:100%;max-width:420px;height:auto;display:block;}
+  .legend{display:flex;justify-content:center;gap:22px;font-size:12px;color:var(--ink-3);margin-top:6px;flex-wrap:wrap;}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;}
+
+  .trait-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 22px;margin-top:18px;}
+  .trait-item{min-width:0;}
+  .trait-head{display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink-2);margin-bottom:5px;}
+  .trait-head em{font-style:normal;color:var(--ink-3);font-size:11px;letter-spacing:.06em;}
+  .trait-track{height:3px;background:var(--paper-deep);border-radius:2px;overflow:hidden;}
+  .trait-fill{height:100%;width:0;background:#b9ab91;border-radius:2px;transition:width 1s ease;}
+  .trait-desc{font-size:12px;color:var(--ink-3);line-height:1.6;margin-top:6px;}
+
+  .note{margin-top:34px;font-size:12.5px;color:var(--ink-3);line-height:1.9;border-top:1px solid var(--line);padding-top:20px;letter-spacing:.02em;}
+  .note b{color:var(--ink-2);font-weight:600;}
+
+  .bars-note{margin-top:16px;padding-top:13px;border-top:1px dashed var(--line);font-size:11.5px;color:var(--ink-3);letter-spacing:.02em;}
+  .advice{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:17px;}
+  .advice li{display:flex;gap:14px;align-items:flex-start;}
+  .advice li span{font-family:var(--serif);font-size:11.5px;color:var(--ink-3);letter-spacing:.06em;padding-top:4px;flex:0 0 auto;}
+  .advice li p{margin:0;font-size:14.6px;color:var(--ink-2);line-height:1.8;}
+  .result-actions{margin-top:26px;display:flex;flex-direction:column;gap:10px;}
+  .btn-restart{
+    appearance:none;cursor:pointer;background:transparent;border:1px solid var(--line);color:var(--ink-2);
+    font-family:var(--sans);font-size:14px;letter-spacing:.14em;padding:15px;border-radius:999px;
+    transition:all .2s ease;
+  }
+  .btn-restart:hover{border-color:var(--ink);color:var(--ink);background:rgba(255,255,255,.6);}
+
+  @media (max-width:520px){
+    .facts{gap:18px;}
+    .bar-row{grid-template-columns:40px 1fr 48px;gap:9px;}
+    .trait-grid{grid-template-columns:1fr;}
+    .res-name{font-size:clamp(52px,17vw,74px);}
+    .quiz-hint{display:none;}
+    .opt{padding:15px 16px;font-size:14.5px;}
+    .q-title{margin-bottom:22px;}
+    .prose p{font-size:14.2px;line-height:1.9;}
+    .card{padding:20px 18px;}
+  }
+  @media (max-width:360px){
+    .brand span:last-child{display:none;}
+    .cover-title{font-size:34px;}
+    .bar-row{grid-template-columns:36px 1fr 44px;gap:8px;}
+  }
+  @media (max-height:680px){
+    .cover{padding:18px 0 16px;}
+    .progress{margin-bottom:22px;}
+    .q-title{margin-bottom:18px;}
+    .opt{padding:13px 16px;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation-duration:.001s!important;transition-duration:.001s!important;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ 封面 ============ -->
+  <section class="screen active" id="screen-cover">
+    <div class="brand"><span><span class="dot"></span>底 色 · 学 科 版</span><span>PERSONALITY / SUBJECT</span></div>
+    <div class="cover">
+      <div class="cover-kicker">40 道日常题 · 约 6 分钟</div>
+      <h1 class="cover-title">你骨子里，<br>更像<em>哪一科</em>？</h1>
+      <p class="cover-lead">
+        这套题不测你会什么，也不测你适合学什么。<br>
+        它只想知道：遇到人、遇到事、遇到自己那点小心思的时候，你处理的方式，底色更像哪一科。
+      </p>
+      <div class="facts">
+        <div class="fact"><b>不考知识</b>全是生活里的选择题</div>
+        <div class="fact"><b>没有好坏</b>凭第一反应选就行</div>
+        <div class="fact"><b>只看底色</b>和成绩、选科无关</div>
+      </div>
+      <button class="btn-main" id="btn-start">开 始 测 试</button>
+      <div class="cover-note">题目没有标准答案，选了就往下走，不用反复斟酌。</div>
+    </div>
+  </section>
+
+  <!-- ============ 答题 ============ -->
+  <section class="screen" id="screen-quiz">
+    <div class="quiz-top">
+      <div class="quiz-count" id="q-count">第 <b>1</b> / 40 题</div>
+      <div class="quiz-hint" id="q-hint">凭第一反应选</div>
+    </div>
+    <div class="progress"><i id="q-progress"></i></div>
+    <div class="q-card" id="q-card">
+      <h2 class="q-title" id="q-title"></h2>
+      <div class="q-options" id="q-options"></div>
+    </div>
+    <div class="quiz-bottom">
+      <button class="btn-ghost hidden" id="btn-back">← 上一题</button>
+      <span></span>
+    </div>
+  </section>
+
+  <!-- ============ 分支选择 ============ -->
+  <section class="screen" id="screen-choice">
+    <div class="choice">
+      <div class="choice-kicker">结 果 校 准</div>
+      <h2 class="choice-title">先别急，<br>你的底色有点“拉扯”。</h2>
+      <p class="choice-text" id="choice-text">
+        两股气质在你身上靠得很近，近到 40 道题有点分不太开。<br>
+        可以现在就看结果；也可以再答 5 道生活题，把更靠里的那一层看出来。这 5 道不是随机抽的，是照着你刚才最犹豫的地方配的。
+      </p>
+      <div class="choice-btns">
+        <button class="btn-main" id="btn-refine">再 答 5 道，看 更 深 那 层</button>
+        <button class="btn-line" id="btn-direct">直接看结果<small>跳过细化，按现在的答案出结果</small></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 结果 ============ -->
+  <section class="screen" id="screen-result">
+    <div class="res-hero">
+      <div id="res-badge-wrap"></div>
+      <div class="res-kicker">你 的 性 格 底 色 更 像</div>
+      <div class="res-name" id="res-name">—</div>
+      <div class="res-sub" id="res-sub"></div>
+      <div class="res-tags" id="res-tags"></div>
+      <div class="res-change" id="res-change"></div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-title"><h2>为什么是你</h2><span>THE READING</span></div>
+      <div class="card prose" id="res-desc"></div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-title"><h2>给你的三句话</h2><span>FOR YOU</span></div>
+      <div class="card">
+        <ul class="advice" id="res-advice"></ul>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-title"><h2>九科底色</h2><span>NINE COLORS</span></div>
+      <div class="card">
+        <div class="bars" id="res-bars"></div>
+        <div class="bars-note">以你身上最浓的那一科为 100，九科横向比较。</div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-title"><h2>六维底色</h2><span>SIX DIMENSIONS</span></div>
+      <div class="card">
+        <div class="radar-box"><canvas id="radar" width="420" height="380"></canvas></div>
+        <div class="legend">
+          <span><i style="background:rgba(29,28,26,.82)"></i>你的曲线</span>
+          <span><i style="background:rgba(160,120,70,.22);border:1px dashed #a4784a"></i><span id="legend-sub">学科典型曲线</span></span>
+        </div>
+        <div class="trait-grid" id="res-traits"></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-title"><h2>写在最后</h2><span>A NOTE</span></div>
+      <div class="card prose">
+        <p>这套题测的是<strong>性格底层的相似度</strong>：你处理日常的方式，和哪一门学科的气质更贴。它不代表你的成绩，也不代表你适合选什么、将来该做什么。</p>
+        <p>人是混的，不是单色的。主调下面必然压着别的颜色，副调也不只是陪衬——它常常是你身上被低估的那部分。</p>
+        <p class="quote" id="res-quote"></p>
+      </div>
+      <div class="result-actions">
+        <button class="btn-restart" id="btn-restart">重 新 测 一 次（题目会重新抽）</button>
+      </div>
+      <div class="note"><b>说明：</b>每次从 100 道题库里随机抽 40 道；内外向相关的题会优先抽取。若结果卡在两门相邻学科之间，可以追加 5 道细化题再判。</div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/*==== subjects.js ====*/
+/* ============ 性格底层 → 学科底色：模型数据 ============ */
+/* 六条底层轴（trait）：
+   I 独处倾向  R 冷理性  C 建设掌控  W 浪漫温度  G 深沉重量  B 包容博爱
+   说明：选项通过 d 给这些轴加减分——这些分数只用于结果页的“六维底色”雷达，
+   不参与学科归属计算（学科归属由选项的 s 权重决定）。 */
+var TRAITS = ['I', 'R', 'C', 'W', 'G', 'B'];
+var TRAIT_LABEL = ['独处倾向', '冷理性', '建设掌控', '浪漫温度', '深沉重量', '包容博爱'];
+var TRAIT_WEIGHT = [1.0, 1.0, 0.9, 0.9, 0.8, 0.8];
+
+/* 学科性格理想向量：[I, R, C, W, G, B]，取值 -1 ~ 1 */
+var SUBJECTS = {
+  '语文': {
+    color: '#c0654f', ideal: [0.25, -0.60, -0.30, 0.90, 0.50, 0.80],
+    tags: ['深沉', '共情', '温柔有重量'],
+    desc: '你身上有一种旧棉被式的温柔：不响，但厚。别人只说半句，你就能听出后面那半句。你对人和事容易上心，夜里会把白天的事又过一遍。你看得清生活里的难，却不太忍心把它说破。**跟你待着的人常说：在你面前不用装。**'
+  },
+  '数学': {
+    color: '#0984e3', ideal: [0.95, 1.00, 0.35, -0.70, -0.15, -0.55],
+    tags: ['孤高', '绝对理性', '边界感极强'],
+    desc: '你不太需要人群。你想通的事，别人怎么说也很难动摇；你没想通的事，谁劝也没用。你讨厌被打扰、被安排、被没分寸地靠近。旁人说你高冷，你懒得反驳——你只是把热情收着，留给极少数值得的人。**你自成一个闭环，安静，但结实。**'
+  },
+  '英语': {
+    color: '#00a884', ideal: [-0.95, -0.35, 0.05, 0.45, -0.45, 1.00],
+    tags: ['外向', '包容开放', '松弛感'],
+    desc: '你身上有一种难得的松弛。你不太评判别人，也觉得别人没必要评判你。到哪儿都能搭上话，跟谁都能处，情绪来得快去得也快，不太记仇。你对世界保持着新鲜的兴致，愿意试、愿意看、愿意认识不一样的人。**你是人群里最好接近的那一类人。**'
+  },
+  '物理': {
+    color: '#2d3436', ideal: [0.15, 0.85, 1.00, -0.15, 0.05, 0.00],
+    tags: ['稳重', '建设性理性', '扛事'],
+    desc: '你是那种出了事会被大家想起的人。遇事先稳住，再拆解，再解决——你的理性是用来干活的，不是用来显得聪明的。你守时、认账、说到做到，不喜欢情绪拉扯，但会为你认下的人和事负责到底。**你身上有一种老派的可靠。**'
+  },
+  '化学': {
+    color: '#6c5ce7', ideal: [0.05, 0.50, 0.55, 0.75, 0.10, 0.35],
+    tags: ['浪漫质地', '情绪分寸', '成熟的理性'],
+    desc: '你懂分寸，也懂火候。什么时候该说话、什么时候该闭嘴、什么话该说七分，你心里有杆秤。你的理性不冷，带着点讲究和浪漫：会为一件小事认真布置，也能在场面难看时笑着把话接过去。**你不轻易失态，这让你身边的人都很安心。**'
+  },
+  '生物': {
+    color: '#27ae60', ideal: [0.20, -0.20, -0.10, 0.60, 0.60, 0.55],
+    tags: ['天真的乐观', '宿命感', '温柔治愈'],
+    desc: '你对生活有一种近乎天真的热情，容易为很小的事高兴：一顿好吃的、路边一只猫、天气刚好。你心软，见不得别人难过，也见不得小东西受委屈。可你也知道有些事由不得人，所以你的乐观里常掺着一点说不清的宿命感。**你是那种让人放松下来的人。**'
+  },
+  '政治': {
+    color: '#d63031', ideal: [-0.70, 0.45, 0.95, -0.25, -0.10, 0.15],
+    tags: ['稳健外向', '老练', '控局者'],
+    desc: '你是那种能成事的人。你懂人情，也懂分寸，知道一件事该找谁、该怎么说、该退到哪一步。你看起来好相处，其实心里一直有目标；你讲感情，但不会被感情牵着走。**场面乱的时候，你往往是那个先把椅子摆好的人。**'
+  },
+  '历史': {
+    color: '#8a8f98', ideal: [0.70, -0.10, -0.15, 0.15, 1.00, 0.40],
+    tags: ['略内向', '沉重', '清醒的悲观'],
+    desc: '你想得比同龄人多，也早。看多了人情反复，你可能有点悲观，但那种悲观不吵，是安静的。你不太凑热闹，习惯站在旁边看，心里有数。你记性很好，尤其是别人的好和坏。**你身上有一种旧灵魂的质感，沉，但不冷。**'
+  },
+  '地理': {
+    color: '#d4a017', ideal: [0.05, 0.10, -0.10, 0.55, 0.55, 0.80],
+    tags: ['博爱', '远方的伤感', '愈合的乐观'],
+    desc: '你比看起来更能扛事。那些难的时候，你没到处说，只是慢慢把自己养好了，然后继续往外走。你对世界有好奇，对人有博爱，心里却一直藏着一个很远的地方——不一定去得成，但你知道它在那儿。**你的乐观，是见过世面之后的乐观。**'
+  }
+};
+
+// 单字键 → 学科名
+var SUBJ_KEYS = { 语: '语文', 数: '数学', 英: '英语', 物: '物理', 化: '化学', 生: '生物', 政: '政治', 史: '历史', 地: '地理' };
+
+// 题库容器（各题库分片 push 进来）
+var BANK = [];
+
+/*==== bank1.js ====*/
+/* ============ 题库 1 / 4：题组 1-5（陌生人社交 / 邀约聚会 / 恋爱亲密 / 冲突争执 / 情绪低谷） ============ */
+BANK.push(
+// ---------- 题组1：陌生人社交 ----------
+{ g: 1, ie: 1, q: '电梯里遇到一个只见过几次面的邻居，你会？', o: [
+  { t: '主动打招呼，顺便寒暄两句', s: { 英: 2, 政: 1 }, d: { I: -2, B: 1, W: 1 } },
+  { t: '点头示意一下，不主动多说', s: { 物: 2, 化: 1 }, d: { I: 0.3, C: 1, R: 1 } },
+  { t: '低头看手机，等电梯到了就出去', s: { 数: 2, 史: 1 }, d: { I: 2, R: 1, B: -1 } }
+] },
+{ g: 1, ie: 1, q: '公司或班里来了新人，中午吃饭时你会？', o: [
+  { t: '主动叫上TA，顺便介绍一下周围', s: { 英: 2, 政: 1 }, d: { I: -2, B: 2 } },
+  { t: '先各吃各的，熟了自然会聊起来', s: { 物: 2, 生: 1 }, d: { I: 0.5, C: 1, B: 0.5 } },
+  { t: '完全没想过去搭话，我吃饭时不想社交', s: { 数: 2, 史: 1 }, d: { I: 1.5, R: 1, W: -1 } }
+] },
+{ g: 1, q: '有人主动加了你微信，之后你会？', o: [
+  { t: '主动发个消息，把话题接起来', s: { 英: 2, 化: 1 }, d: { I: -2, B: 1, W: 1 } },
+  { t: '有事说事，没事不闲聊', s: { 物: 2, 政: 1 }, d: { I: 1, R: 1.5, C: 1 } },
+  { t: '就放着，基本不联系', s: { 数: 2, 史: 1 }, d: { I: 2, R: 1, B: -1 } }
+] },
+{ g: 1, ie: 0, q: '在一个几乎全是陌生人的饭局上，你通常是？', o: [
+  { t: '主动找话题，先把自己介绍出去', s: { 英: 2, 政: 1 }, d: { I: -2, B: 1 } },
+  { t: '认真听大家聊，适时接一两句', s: { 化: 2, 物: 1 }, d: { I: -0.5, R: 1, C: 1, B: 1 } },
+  { t: '低头玩手机，等这顿饭结束', s: { 数: 2, 史: 1 }, d: { I: 2, R: 1, B: -1 } },
+  { t: '找个借口提前走，实在坐不住', s: { 数: 1, 史: 1 }, d: { I: 2, R: 1.5 } }
+] },
+{ g: 1, q: '需要向陌生人借个充电器或者问路，你会？', o: [
+  { t: '直接开口，没什么不好意思的', s: { 英: 2, 政: 1 }, d: { I: -2, C: 1, B: 1 } },
+  { t: '先观察一圈，挑个看起来好说话的人', s: { 化: 2, 政: 1 }, d: { I: -0.5, R: 1, C: 1 } },
+  { t: '能自己解决就自己解决，尽量不麻烦别人', s: { 物: 2, 数: 1 }, d: { I: 1, R: 1.5, C: 1 } },
+  { t: '忍一忍算了，不用也行', s: { 生: 2, 地: 1 }, d: { I: 1, B: 1, W: 1 } }
+] },
+
+// ---------- 题组2：邀约与聚会 ----------
+{ g: 2, ie: 1, q: '周五晚上朋友临时喊你去聚会，你的第一反应是？', o: [
+  { t: '立刻答应，马上收拾出门', s: { 英: 2, 政: 1 }, d: { I: -2, B: 1 } },
+  { t: '先问清楚都有谁、几点散，再决定去不去', s: { 物: 2, 化: 1 }, d: { I: 0, R: 1.5, C: 1 } },
+  { t: '找个理由推掉，一个人待着更舒服', s: { 数: 2, 史: 1 }, d: { I: 2, R: 1, W: -1 } }
+] },
+{ g: 2, ie: 1, q: '朋友办了个需要盛装打扮的派对，你的态度是？', o: [
+  { t: '太棒了，提前几天就开始准备', s: { 英: 2, 化: 1 }, d: { I: -2, W: 2, B: 1 } },
+  { t: '自己不太想去，但为了朋友面子会到场', s: { 政: 2, 物: 1 }, d: { I: -1, C: 1.5, B: 1 } },
+  { t: '没想过参加，那种衣服和场合都让我觉得累', s: { 数: 2, 史: 1 }, d: { I: 2, R: 1, W: -1.5 } }
+] },
+{ g: 2, q: '聚会进行到一半，你通常是？', o: [
+  { t: '气氛担当，哪儿热闹往哪儿凑', s: { 英: 2, 政: 1 }, d: { I: -2, B: 1, W: 1 } },
+  { t: '跟着聊，偶尔接话，不太抢风头', s: { 化: 2, 物: 1 }, d: { I: -0.5, R: 1, B: 1 } },
+  { t: '坐在角落观察大家，偶尔笑笑', s: { 史: 2, 数: 1 }, d: { I: 1.5, G: 1, R: 0.5 } }
+] },
+{ g: 2, q: '聚会还没散，但你已经想回家了，你会？', o: [
+  { t: '大大方方跟主人道别，下次再约', s: { 英: 2, 政: 1 }, d: { I: -1.5, B: 1, C: 1 } },
+  { t: '悄悄溜走，不想惊动大家', s: { 数: 2, 史: 1 }, d: { I: 1.5, R: 1, B: -0.5 } },
+  { t: '等大家一起散场，跟着走', s: { 物: 2, 生: 1 }, d: { I: 0, C: 1, B: 0.5 } }
+] },
+{ g: 2, q: '一个不太熟的人邀请你去他的婚礼，你会？', o: [
+  { t: '高高兴兴去，还能认识些新朋友', s: { 英: 2, 政: 1 }, d: { I: -2, B: 2 } },
+  { t: '人到场，礼数周全，但不抢风头', s: { 政: 2, 化: 1 }, d: { I: -0.5, C: 1.5, R: 0.5 } },
+  { t: '直接拒绝，不太熟就不去凑热闹', s: { 数: 2, 史: 1 }, d: { I: 1.5, R: 1.5, B: -1 } }
+] },
+
+// ---------- 题组3：恋爱与亲密 ----------
+{ g: 3, ie: 1, q: '关于恋爱，你真实的想法是？', o: [
+  { t: '很向往，希望有个人一直都在', s: { 英: 2, 生: 1 }, d: { I: -1.5, W: 1, B: 1 } },
+  { t: '随缘，遇到合适的就谈，没有也行', s: { 地: 2, 化: 1 }, d: { I: 0, W: 1, B: 1 } },
+  { t: '并不注重爱情，一个人也过得很好', s: { 数: 2, 史: 1 }, d: { I: 1.5, R: 1.5, W: -1.5 } }
+] },
+{ g: 3, ie: 1, q: '喜欢上一个人，你会？', o: [
+  { t: '主动表达，喜欢就说出口', s: { 英: 2, 政: 1 }, d: { I: -2, C: 1, W: 1 } },
+  { t: '用行动默默照顾TA，不太会说', s: { 语: 2, 化: 1 }, d: { I: 0.5, W: 1.5, B: 1 } },
+  { t: '放在心里不说，怕破坏现在的关系', s: { 数: 2, 史: 1 }, d: { I: 1.5, R: 1, W: 0.5 } }
+] },
+{ g: 3, q: '纪念日、节日这类日子，你通常？', o: [
+  { t: '提前准备礼物和仪式感', s: { 化: 2, 语: 1 }, d: { I: -0.5, W: 2, B: 1 } },
+  { t: '简单吃个饭、说句节日快乐就行', s: { 物: 2, 政: 1 }, d: { I: 0, R: 1, C: 1 } },
+  { t: '经常想不起来，被提醒才反应过来', s: { 数: 2, 生: 1 }, d: { I: 1, R: 1, W: -1 } }
+] },
+{ g: 3, q: '和伴侣长期见不到面，你会？', o: [
+  { t: '每天都要视频、分享日常', s: { 英: 2, 语: 1 }, d: { I: -1.5, W: 1.5, B: 1 } },
+  { t: '各忙各的，固定时间联系就好', s: { 物: 2, 政: 1 }, d: { I: 0, R: 1, C: 1 } },
+  { t: '顺其自然，能走多远走多远', s: { 地: 2, 生: 1 }, d: { I: 0.5, B: 1, G: 1 } }
+] },
+{ g: 3, q: '伴侣在你面前情绪崩溃，你会？', o: [
+  { t: '先抱住TA，让TA把情绪哭完', s: { 语: 2, 生: 1 }, d: { I: 0, R: -1.5, B: 1.5 } },
+  { t: '问清楚发生了什么，一起把问题理出来', s: { 物: 2, 化: 1 }, d: { I: 0, R: 1.5, C: 1.5 } },
+  { t: '有点手足无措，想一个人先出去待会儿', s: { 数: 2, 史: 1 }, d: { I: 1.5, R: 0.5, W: -1 } }
+] },
+
+// ---------- 题组4：冲突与争执 ----------
+{ g: 4, ie: 1, q: '你在群里说了个观点，有人当众反驳你，你会？', o: [
+  { t: '立刻找TA话里的漏洞，当面驳回去', s: { 物: 2, 数: 1 }, d: { I: 0, R: 2, C: 1 } },
+  { t: '笑笑不争，没必要为这点事伤和气', s: { 英: 2, 化: 1 }, d: { I: -1, B: 2, R: -0.5 } },
+  { t: '冷下脸不再说话，心里把这个人划出去', s: { 数: 2, 史: 1 }, d: { I: 1.5, R: 1.5, B: -1.5 } }
+] },
+{ g: 4, ie: 1, q: '排队时有人直接插到你前面，你会？', o: [
+  { t: '直接拍拍TA，让TA去后面排', s: { 物: 2, 政: 1 }, d: { I: -1, R: 1, C: 2 } },
+  { t: '用一句阴阳怪气的话把这事点出来', s: { 化: 2, 英: 1 }, d: { I: -0.5, R: 1, W: 1 } },
+  { t: '心里骂得很脏，但身体没动', s: { 史: 2, 数: 1 }, d: { I: 1.5, G: 1, R: -0.5 } }
+] },
+{ g: 4, q: '朋友突然跟你冷战，你会？', o: [
+  { t: '主动找TA把话说开', s: { 英: 2, 语: 1 }, d: { I: -1.5, B: 2 } },
+  { t: '等对方先开口，我不主动', s: { 物: 2, 化: 1 }, d: { I: 0, R: 1.5, C: 1 } },
+  { t: '无所谓，正好清静几天', s: { 数: 2, 史: 1 }, d: { I: 2, R: 1.5, B: -1 } }
+] },
+{ g: 4, q: '和在乎的人吵完架，你一般？', o: [
+  { t: '当天就要讲清楚，绝不隔夜', s: { 物: 2, 化: 1 }, d: { I: 0, R: 1.5, C: 1.5 } },
+  { t: '先低头哄一下，等TA情绪过了再讲道理', s: { 语: 2, 生: 1 }, d: { I: -0.5, R: -1, B: 1.5 } },
+  { t: '需要自己消失几天，冷静完再说', s: { 数: 2, 史: 1 }, d: { I: 2, R: 1, W: -1 } }
+] },
+{ g: 4, q: '遇到特别明显的服务纠纷（被坑了），你会？', o: [
+  { t: '当场把道理摆清楚，要求按规矩解决', s: { 政: 2, 物: 1 }, d: { I: -1, R: 1.5, C: 1.5 } },
+  { t: '找平台投诉，一步步按流程来', s: { 物: 2, 政: 1 }, d: { I: 0.5, R: 1.5, C: 2 } },
+  { t: '算了，懒得折腾，吃点亏就吃点亏', s: { 生: 2, 地: 1 }, d: { I: 0, B: 1.5, R: -1 } }
+] },
+
+// ---------- 题组5：情绪低谷 ----------
+{ g: 5, ie: 1, q: '因为一件事焦虑到睡不着，你会？', o: [
+  { t: '找人聊聊，说出来会好受点', s: { 语: 2, 英: 1 }, d: { I: -1.5, W: 1.5, B: 1 } },
+  { t: '拿出纸笔把事情拆开，一件件列', s: { 物: 2, 化: 1 }, d: { I: 0, R: 1.5, C: 2 } },
+  { t: '自己熬着，不想麻烦别人', s: { 数: 2, 史: 1 }, d: { I: 2, R: 1.5, W: -1 } }
+] },
+{ g: 5, ie: 1, q: '深夜情绪突然崩了，你通常会？', o: [
+  { t: '给最信任的人发消息，或者发条朋友圈', s: { 英: 2, 语: 1 }, d: { I: -2, W: 1, B: 1 } },
+  { t: '一个人做点吃的、收拾下屋子，慢慢缓过来', s: { 生: 2, 地: 1 }, d: { I: 1, W: 1.5, B: 1 } },
+  { t: '什么都不做，躺着等这阵过去', s: { 数: 2, 史: 1 }, d: { I: 2, G: 1, R: 1 } }
+] },
+{ g: 5, q: '被人误解，对方还到处说你坏话，你会？', o: [
+  { t: '当面把话说清楚，不接受被冤枉', s: { 物: 2, 政: 1 }, d: { I: 0, R: 1.5, C: 1.5 } },
+  { t: '懒得解释，懂我的人自然懂', s: { 数: 2, 史: 1 }, d: { I: 2, R: 1, G: 1 } },
+  { t: '难过一阵，但相信时间会证明一切', s: { 语: 2, 地: 1 }, d: { I: 0, R: -1, B: 1, G: 1 } }
+] },
+{ g: 5, q: '压力大的时候，你身上的信号通常是？', o: [
+  { t: '睡不着、吃不下，情绪写在脸上', s: { 语: 2, 生: 1 }, d: { I: 0, R: -1.5, W: 1 } },
+  { t: '坐不住，想去跑几圈或者干点体力活', s: { 英: 2, 地: 1 }, d: { I: -1.5, C: 1, W: 0.5 } },
+  { t: '表面一切如常，只有自己知道心里憋着', s: { 数: 2, 史: 1 }, d: { I: 1.5, R: 1.5, G: 1 } }
+] },
+{ g: 5, q: '情绪过去之后，你通常会？', o: [
+  { t: '复盘一下，找找自己到底在意什么', s: { 物: 2, 化: 1 }, d: { I: 0.5, R: 1, C: 1, G: 0.5 } },
+  { t: '不太记得当时为什么那么难受了', s: { 生: 2, 英: 1 }, d: { I: -0.5, W: 1, B: 1 } },
+  { t: '那种感觉会记很久，偶尔还会翻出来', s: { 语: 2, 史: 1 }, d: { I: 0.5, G: 1.5, B: 1 } }
+] }
+);
+
+/*==== bank2.js ====*/
+/* ============ 题库 2 / 4：题组 6-10（安慰与倾听 / 独处时光 / 计划与变化 / 秩序与生活 / 抉择与建议） ============ */
+BANK.push(
+// ---------- 题组6：安慰与倾诉 ----------
+{ g: 6, ie: 1, q: '朋友向你倒苦水，抱怨生活不公，你会？', o: [
+  { t: '帮TA分析问题出在哪，给具体建议', s: { 物: 2, 政: 1 }, d: { I: 0, R: 1.5, C: 2 } },
+  { t: '陪着一起骂，先帮TA把气出了', s: { 英: 2, 地: 1 }, d: { I: -2, C: 1, B: 1 } },
+  { t: '安静听着，偶尔点点头，给个拥抱', s: { 生: 2, 语: 1 }, d: { I: 0.5, R: -1.5, B: 1.5 } }
+] },
+{ g: 6, ie: 1, q: '朋友半夜打电话说失恋了，你会？', o: [
+  { t: '立刻接，陪TA聊到天亮', s: { 英: 2, 语: 1 }, d: { I: -2, W: 1.5, B: 1 } },
+  { t: '认真听完，帮TA理清这段关系值不值得', s: { 化: 2, 物: 1 }, d: { I: 0, R: 1, C: 1, B: 1 } },
+  { t: '一边心疼一边不知道说什么，但会一直在', s: { 生: 2, 语: 1 }, d: { I: 0.5, R: -1, B: 1.5 } }
+] },
+{ g: 6, q: '你自己需要安慰的时候，会？', o: [
+  { t: '主动找人倾诉，不会硬撑', s: { 英: 2, 语: 1 }, d: { I: -2, B: 1, W: 1 } },
+  { t: '找最亲近的那一个人，不需要更多', s: { 化: 2, 生: 1 }, d: { I: 0, W: 1.5, B: 1 } },
+  { t: '自己扛着，扛过去就算了', s: { 数: 2, 史: 1 }, d: { I: 2, R: 1.5, W: -1 } }
+] },
+{ g: 6, q: '朋友做了一个你明显不赞成的决定，你会？', o: [
+  { t: '直接指出问题，哪怕TA不爱听', s: { 物: 2, 政: 1 }, d: { I: 0, R: 2, C: 1 } },
+  { t: '委婉提醒几句，剩下的让TA自己决定', s: { 化: 2, 语: 1 }, d: { I: 0, R: -0.5, B: 1.5, W: 1 } },
+  { t: '尊重TA的选择，最多在心里担心', s: { 英: 2, 地: 1 }, d: { I: 0, B: 2, G: 0.5 } }
+] },
+{ g: 6, q: '别人向你道歉，你会？', o: [
+  { t: '说声没事，很快就翻篇', s: { 英: 2, 地: 1 }, d: { I: -0.5, B: 2, W: 1 } },
+  { t: '接受道歉，但心里会重新评估这个人', s: { 政: 2, 物: 1 }, d: { I: 0.5, R: 1.5, C: 1 } },
+  { t: '嘴上原谅了，但这件事会记很久', s: { 史: 2, 数: 1 }, d: { I: 1, G: 1.5, R: 1 } }
+] },
+
+// ---------- 题组7：独处时光 ----------
+{ g: 7, ie: 1, q: '突然空出一整个下午，你会？', o: [
+  { t: '约人出去逛逛，别浪费了', s: { 英: 2, 政: 1 }, d: { I: -2, C: 1, B: 1 } },
+  { t: '把攒下的事一件件收拾掉', s: { 物: 2, 化: 1 }, d: { I: 0.5, R: 1, C: 2 } },
+  { t: '一个人躺着发呆，或者睡到自然醒', s: { 生: 2, 数: 1 }, d: { I: 1.5, W: 1, B: 0.5 } }
+] },
+{ g: 7, ie: 1, q: '一个人去餐厅吃饭，你的感觉是？', o: [
+  { t: '完全没问题，反而很享受', s: { 数: 2, 史: 1 }, d: { I: 2, R: 1, W: -0.5 } },
+  { t: '有点不自在，会一边吃一边刷手机', s: { 物: 2, 英: 1 }, d: { I: -0.5, C: 1, B: 0.5 } },
+  { t: '尽量约个人一起，一个人吃没意思', s: { 英: 2, 化: 1 }, d: { I: -2, W: 1, B: 1 } }
+] },
+{ g: 7, q: '放长假，你最理想的过法是？', o: [
+  { t: '说走就走，去个没去过的地方', s: { 地: 2, 英: 1 }, d: { I: -1, W: 1.5, B: 1, G: 1 } },
+  { t: '在家按自己的节奏生活，规律又舒服', s: { 物: 2, 政: 1 }, d: { I: 0.5, C: 1.5, R: 1 } },
+  { t: '一个人窝着，谁也不见，谁也不找', s: { 数: 2, 史: 1 }, d: { I: 2, R: 1, B: -1 } }
+] },
+{ g: 7, q: '独处的时候，你通常在做什么？', o: [
+  { t: '琢磨一些没人要求我琢磨的事', s: { 数: 2, 物: 1 }, d: { I: 1.5, R: 1.5, W: -0.5 } },
+  { t: '收拾生活、计划下一步、学点新东西', s: { 化: 2, 政: 1 }, d: { I: 0, C: 1.5, R: 1 } },
+  { t: '什么都不干，感受当下，随便待着', s: { 生: 2, 地: 1 }, d: { I: 0.5, W: 1.5, B: 1 } }
+] },
+{ g: 7, ie: 1, q: '手机没电、家里网络也断了，你会？', o: [
+  { t: '太好了，终于可以彻底安静一会儿', s: { 数: 2, 史: 1 }, d: { I: 2, R: 1, W: -0.5 } },
+  { t: '有点焦虑，赶紧找点别的事做', s: { 政: 2, 物: 1 }, d: { I: -1, C: 2, R: 0.5 } },
+  { t: '找本书翻翻，或者干脆早点睡', s: { 生: 2, 地: 1 }, d: { I: 0.5, W: 1, B: 1 } }
+] },
+
+// ---------- 题组8：计划与变化 ----------
+{ g: 8, ie: 1, q: '出门办一件事，你通常会？', o: [
+  { t: '提前列好清单和路线，按计划走', s: { 物: 2, 政: 1 }, d: { I: 0.5, C: 2, R: 1 } },
+  { t: '大概想一下，其他的临场看', s: { 化: 2, 地: 1 }, d: { I: 0, C: 0.5, W: 1 } },
+  { t: '到那儿再说，计划什么的不重要', s: { 英: 2, 生: 1 }, d: { I: -1, C: -1, B: 1 } }
+] },
+{ g: 8, ie: 1, q: '早就定好的计划，临出门被取消了，你会？', o: [
+  { t: '立刻烦躁，马上安排别的替代方案', s: { 物: 2, 数: 1 }, d: { I: 0.5, C: 2, R: 1 } },
+  { t: '有点失落，但很快就接受了', s: { 生: 2, 地: 1 }, d: { I: 0, W: 1, B: 1 } },
+  { t: '太好了，本来就不是很想去', s: { 英: 2, 史: 1 }, d: { I: -1, B: 1, G: 1 } }
+] },
+{ g: 8, q: '眼看就要迟到了，你会？', o: [
+  { t: '一路狂奔，能抢回一分钟是一分钟', s: { 政: 2, 英: 1 }, d: { I: -1, C: 2 } },
+  { t: '我一般会提前出发，很少迟到', s: { 物: 2, 化: 1 }, d: { I: 0.5, C: 2, R: 1 } },
+  { t: '迟就迟了，急也没用', s: { 生: 2, 地: 1 }, d: { I: 0, B: 1.5, W: 1 } }
+] },
+{ g: 8, q: '决定今天吃什么、去哪儿，你通常？', o: [
+  { t: '提前就想好了，甚至会查好店', s: { 物: 2, 政: 1 }, d: { I: 0, C: 2, R: 1 } },
+  { t: '问问同行的人，大家决定', s: { 英: 2, 化: 1 }, d: { I: -1, B: 1.5, W: 1 } },
+  { t: '随便，都行，不挑', s: { 生: 2, 地: 1 }, d: { I: 0, B: 2, W: 0.5 } }
+] },
+{ g: 8, q: '面对各种明文规定，你更接近？', o: [
+  { t: '遵守它，也把规则吃透，知道边界在哪', s: { 政: 2, 物: 1 }, d: { I: 0, R: 1.5, C: 2 } },
+  { t: '有漏洞就绕着走，没必要死守', s: { 英: 2, 化: 1 }, d: { I: -1, R: 0.5, B: 1 } },
+  { t: '规则是死的，人是活的，看情况', s: { 生: 2, 地: 1 }, d: { I: 0, B: 1.5, W: 1 } }
+] },
+
+// ---------- 题组9：秩序与生活 ----------
+{ g: 9, ie: 1, q: '你的房间或桌面通常是？', o: [
+  { t: '每样东西都有固定位置，看着才舒服', s: { 物: 2, 化: 1 }, d: { I: 0.5, C: 2, R: 1 } },
+  { t: '看起来乱，但我知道东西在哪', s: { 数: 2, 英: 1 }, d: { I: 1, R: 1.5, C: 0.5 } },
+  { t: '乱就乱吧，不影响生活就行', s: { 生: 2, 地: 1 }, d: { I: 0, B: 1.5, C: -1.5 } }
+] },
+{ g: 9, ie: 1, q: '手机里的未读消息和红点，你会？', o: [
+  { t: '必须点掉，不点掉心里难受', s: { 化: 2, 政: 1 }, d: { I: -0.5, C: 2, R: 0.5 } },
+  { t: '重要的回，不重要的一直挂着', s: { 物: 2, 英: 1 }, d: { I: 0.5, C: 1, B: 0.5 } },
+  { t: '常年几百条未读，无所谓的', s: { 数: 2, 地: 1 }, d: { I: 1.5, R: 1, B: -0.5 } }
+] },
+{ g: 9, q: '买衣服、买东西的时候，你？', o: [
+  { t: '列好清单，按需购买', s: { 物: 2, 政: 1 }, d: { I: 0, C: 2, R: 1.5 } },
+  { t: '看心情，喜欢就买', s: { 化: 2, 英: 1 }, d: { I: -0.5, W: 1.5, B: 1 } },
+  { t: '能穿就行，用坏了才换', s: { 生: 2, 史: 1 }, d: { I: 0.5, B: 1, C: -1, G: 1 } }
+] },
+{ g: 9, q: '做家务这件事，你？', o: [
+  { t: '定期大扫除，一次做到位', s: { 物: 2, 化: 1 }, d: { I: 0, C: 2, R: 1 } },
+  { t: '随手收拾，看到乱了就弄一下', s: { 政: 2, 英: 1 }, d: { I: -0.5, C: 1.5, B: 1 } },
+  { t: '拖到实在受不了才动', s: { 生: 2, 地: 1 }, d: { I: 0, C: -2, B: 1 } }
+] },
+{ g: 9, q: '生活里的那些小仪式（生日、节气、纪念日），你觉得？', o: [
+  { t: '很重要，会认真对待', s: { 化: 2, 语: 1 }, d: { I: 0, W: 2, B: 1 } },
+  { t: '有一点就行，不用太刻意', s: { 英: 2, 生: 1 }, d: { I: -0.5, W: 1, B: 1 } },
+  { t: '没必要，日子照常过', s: { 数: 2, 物: 1 }, d: { I: 1, R: 1.5, W: -1.5 } }
+] },
+
+// ---------- 题组10：抉择与建议 ----------
+{ g: 10, ie: 1, q: '遇到重大的人生选择，你更倾向？', o: [
+  { t: '自己分析利弊，谁的话都不太听', s: { 数: 2, 物: 1 }, d: { I: 1.5, R: 2, C: 1 } },
+  { t: '听取前辈或专业的人的建议', s: { 政: 2, 化: 1 }, d: { I: -0.5, R: 1, C: 1.5 } },
+  { t: '听听最亲近的人的直觉和感受', s: { 语: 2, 英: 1 }, d: { I: 0, B: 1.5, W: 1 } }
+] },
+{ g: 10, ie: 1, q: '朋友问你要不要辞职去另一个城市，你会？', o: [
+  { t: '帮TA把利弊一条条列出来', s: { 物: 2, 政: 1 }, d: { I: 0, R: 1.5, C: 1.5 } },
+  { t: '先问TA自己内心到底想要什么', s: { 语: 2, 化: 1 }, d: { I: 0, R: -0.5, B: 1.5, W: 1 } },
+  { t: '说“这是你的生活，你自己决定”', s: { 英: 2, 地: 1 }, d: { I: -0.5, B: 1.5, C: -0.5 } }
+] },
+{ g: 10, q: '已经纠结了两个小时的选项，你最后会？', o: [
+  { t: '快刀斩乱麻，抛个硬币也要选一个', s: { 英: 2, 政: 1 }, d: { I: -0.5, C: 1, B: 1 } },
+  { t: '继续查资料，直到有把握为止', s: { 物: 2, 数: 1 }, d: { I: 0.5, R: 2, C: 1 } },
+  { t: '先放着不选了，过两天再说', s: { 生: 2, 地: 1 }, d: { I: 0, B: 1, C: -1, W: 1 } }
+] },
+{ g: 10, q: '一个风险不小但很诱人的机会，你会？', o: [
+  { t: '先评估最坏结果，能承受才去', s: { 物: 2, 政: 1 }, d: { I: 0, R: 2, C: 1.5 } },
+  { t: '凭直觉，心里有感觉就冲', s: { 化: 2, 英: 1 }, d: { I: -1, W: 1, C: 1 } },
+  { t: '不冒险，安稳比什么都重要', s: { 生: 2, 史: 1 }, d: { I: 0.5, G: 1, B: 1 } }
+] },
+{ g: 10, q: '你更愿意相信？', o: [
+  { t: '计划和努力能改变大部分事', s: { 物: 2, 政: 1 }, d: { I: 0, R: 1.5, C: 2 } },
+  { t: '直觉、缘分，很多事说不清', s: { 语: 2, 化: 1 }, d: { I: 0, R: -1.5, W: 1, B: 1 } },
+  { t: '命运和周期，人只能顺势而为', s: { 史: 2, 生: 1 }, d: { I: 0.5, G: 2, B: 1, W: 1 } }
+] }
+);
+
+/*==== bank3.js ====*/
+/* ============ 题库 3 / 4：题组 11-15（挫败与得失 / 团队与责任 / 陌生环境 / 回忆与旧物 / 边界与冒犯） ============ */
+BANK.push(
+// ---------- 题组11：挫败与得失 ----------
+{ g: 11, ie: 1, q: '你努力了很久的一件事，最后还是失败了，你会？', o: [
+  { t: '复盘找原因，再试一次', s: { 物: 2, 化: 1 }, d: { I: 0.5, R: 1.5, C: 2 } },
+  { t: '难过，但很快就能重新站起来', s: { 地: 2, 英: 1 }, d: { I: -0.5, W: 1, B: 1, G: 0.5 } },
+  { t: '沉默很久，自己慢慢消化', s: { 语: 2, 史: 1 }, d: { I: 0.5, G: 1.5, B: 1 } }
+] },
+{ g: 11, ie: 1, q: '被当众批评，你的反应是？', o: [
+  { t: '当场解释，不能白背这个锅', s: { 物: 2, 数: 1 }, d: { I: 0, R: 1.5, C: 1.5 } },
+  { t: '先认下来，回头用结果说话', s: { 政: 2, 化: 1 }, d: { I: 0, R: 1, C: 2 } },
+  { t: '表面没事，心里会记很久', s: { 语: 2, 史: 1 }, d: { I: 0.5, G: 1.5, R: -0.5 } }
+] },
+{ g: 11, q: '有人在你面前炫耀，你会？', o: [
+  { t: '真心替TA高兴', s: { 英: 2, 地: 1 }, d: { I: -1, B: 2, W: 1 } },
+  { t: '嘴上恭喜，心里默默较劲', s: { 物: 2, 政: 1 }, d: { I: 0, R: 1, C: 1.5 } },
+  { t: '跟我没关系，我过我自己的', s: { 数: 2, 史: 1 }, d: { I: 1.5, R: 1.5, B: -1 } }
+] },
+{ g: 11, q: '你失去了一个很重要的东西，或者很重要的人，你会？', o: [
+  { t: '想尽一切办法去挽回', s: { 物: 2, 政: 1 }, d: { I: 0, C: 2, R: 1 } },
+  { t: '相信一切都有它的安排，慢慢接受', s: { 生: 2, 史: 1 }, d: { I: 0.5, G: 1.5, B: 1 } },
+  { t: '难过一段时间，然后继续往前走', s: { 地: 2, 英: 1 }, d: { I: -0.5, W: 1, B: 1, G: 1 } }
+] },
+{ g: 11, q: '长期看不到回报，你更可能？', o: [
+  { t: '调整方法，继续熬下去', s: { 物: 2, 化: 1 }, d: { I: 0, R: 1, C: 2 } },
+  { t: '换个方向，人生不止一条路', s: { 英: 2, 地: 1 }, d: { I: -0.5, B: 1.5, W: 1 } },
+  { t: '开始怀疑努力本身有没有意义', s: { 语: 2, 史: 1 }, d: { I: 0.5, G: 2, B: 1 } }
+] },
+
+// ---------- 题组12：团队与责任 ----------
+{ g: 12, ie: 1, q: '在一个团队里，你通常是？', o: [
+  { t: '组织者，负责分工和推进', s: { 政: 2, 物: 1 }, d: { I: -1, C: 2, R: 1 } },
+  { t: '干活主力，专做最难啃的那块', s: { 物: 2, 化: 1 }, d: { I: 0.5, C: 2, R: 1 } },
+  { t: '隐形人，做好自己的事就撤', s: { 数: 2, 史: 1 }, d: { I: 2, R: 1, B: -1 } }
+] },
+{ g: 12, ie: 1, q: '有人严重拖了后腿，导致大家都要加班，你会？', o: [
+  { t: '直接接过TA的活干完，懒得废话', s: { 物: 2, 数: 1 }, d: { I: 0.5, R: 1.5, C: 2 } },
+  { t: '重新分工，把TA换到不影响大局的位置', s: { 政: 2, 化: 1 }, d: { I: -0.5, C: 2, R: 1.5 } },
+  { t: '一边抱怨一边忍着，不好把话说太绝', s: { 语: 2, 生: 1 }, d: { I: 0, B: 1.5, R: -1 } }
+] },
+{ g: 12, q: '你的功劳被别人抢了，你会？', o: [
+  { t: '当场要个说法，是我的就是我的', s: { 政: 2, 物: 1 }, d: { I: -1, R: 1.5, C: 1.5 } },
+  { t: '不计较，清者自清', s: { 英: 2, 地: 1 }, d: { I: -0.5, B: 1.5, W: 1 } },
+  { t: '记在心里，以后防着这个人', s: { 史: 2, 数: 1 }, d: { I: 1, G: 1.5, R: 0.5 } }
+] },
+{ g: 12, q: '有人推你当负责人，你会？', o: [
+  { t: '接下来，我来带大家干', s: { 政: 2, 物: 1 }, d: { I: -1.5, C: 2, R: 1 } },
+  { t: '先问清楚职责和范围再决定', s: { 化: 2, 物: 1 }, d: { I: 0, C: 1, R: 1.5, B: 1 } },
+  { t: '能不当就不当，我更喜欢做事而不是管人', s: { 数: 2, 生: 1 }, d: { I: 1.5, R: 1, B: 0.5 } }
+] },
+{ g: 12, q: '团队气氛突然很尴尬，你会？', o: [
+  { t: '主动说个笑话把气氛接回来', s: { 英: 2, 化: 1 }, d: { I: -1.5, W: 1.5, B: 1 } },
+  { t: '把话题拉回正事上，尴尬就尴尬', s: { 政: 2, 物: 1 }, d: { I: -0.5, C: 1.5, R: 1 } },
+  { t: '低头不说话，等别人来圆', s: { 数: 2, 史: 1 }, d: { I: 1.5, R: 0.5, B: -0.5 } }
+] },
+
+// ---------- 题组13：陌生环境 ----------
+{ g: 13, ie: 1, q: '搬到一个完全陌生的城市，你的状态是？', o: [
+  { t: '很快就能认识新朋友，把生活支起来', s: { 英: 2, 政: 1 }, d: { I: -2, B: 1.5, C: 1 } },
+  { t: '先把住处、路线这些安顿好，再慢慢来', s: { 物: 2, 化: 1 }, d: { I: 0.5, C: 2, R: 1 } },
+  { t: '独来独往也挺好，反正不用应付谁', s: { 数: 2, 史: 1 }, d: { I: 2, R: 1, B: -1 } }
+] },
+{ g: 13, ie: 1, q: '进入一个全新的环境，你的第一件事是？', o: [
+  { t: '观察人，先搞清楚这里谁说了算', s: { 政: 2, 史: 1 }, d: { I: -0.5, R: 1.5, C: 1.5 } },
+  { t: '摸清流程和规则，别踩坑', s: { 物: 2, 化: 1 }, d: { I: 0.5, C: 2, R: 1.5 } },
+  { t: '找个不起眼的角落，先待着观察', s: { 数: 2, 生: 1 }, d: { I: 1.5, R: 1, B: 0.5 } }
+] },
+{ g: 13, q: '到了语言不太通的地方，你会？', o: [
+  { t: '硬着头皮比划，能交流就行', s: { 英: 2, 地: 1 }, d: { I: -1.5, B: 1.5, W: 1 } },
+  { t: '提前学几句，做好功课再出门', s: { 物: 2, 政: 1 }, d: { I: 0.5, C: 2, R: 1 } },
+  { t: '尽量少说话，能用肢体就用肢体', s: { 数: 2, 史: 1 }, d: { I: 1.5, R: 1, B: -0.5 } }
+] },
+{ g: 13, q: '在陌生城市的第一天，你会怎么安排？', o: [
+  { t: '出门随便走走，碰到什么算什么', s: { 地: 2, 英: 1 }, d: { I: -1, W: 1.5, B: 1, G: 1 } },
+  { t: '先按攻略把要去的点排好', s: { 物: 2, 政: 1 }, d: { I: 0, C: 2, R: 1 } },
+  { t: '待在住处不出门，先休息好', s: { 数: 2, 史: 1 }, d: { I: 1.5, R: 1, B: -0.5 } }
+] },
+{ g: 13, q: '在陌生环境里，最让你不舒服的是？', o: [
+  { t: '没人说话、一个熟人都没有', s: { 英: 2, 语: 1 }, d: { I: -2, B: 1.5, W: 1 } },
+  { t: '什么都不可控，不知道下一步会怎样', s: { 物: 2, 政: 1 }, d: { I: 0, R: 1, C: 2 } },
+  { t: '其实还好，我本来也不需要太多人', s: { 数: 2, 史: 1 }, d: { I: 2, R: 1, B: -0.5 } }
+] },
+
+// ---------- 题组14：回忆与旧物 ----------
+{ g: 14, ie: 1, q: '翻到一张很久以前的照片，你会？', o: [
+  { t: '拿着看很久，想起当时的人和事', s: { 语: 2, 史: 1 }, d: { I: 0.5, G: 1.5, W: 1, B: 1 } },
+  { t: '看两眼，拍下来存好就收起来', s: { 化: 2, 物: 1 }, d: { I: 0, W: 1, C: 1 } },
+  { t: '没什么特别的感觉，翻过去就完了', s: { 英: 2, 数: 1 }, d: { I: -1, R: 1.5, W: -1 } }
+] },
+{ g: 14, ie: 1, q: '多年不联系的人突然找你，你的第一反应是？', o: [
+  { t: '觉得TA肯定有事求我，先防备', s: { 数: 2, 政: 1 }, d: { I: 1.5, R: 2, B: -1.5 } },
+  { t: '有点恍神，感慨时间过得太快', s: { 语: 2, 史: 1 }, d: { I: 0.5, G: 2, W: 1 } },
+  { t: '挺开心的，想聊聊这些年过得怎么样', s: { 英: 2, 地: 1 }, d: { I: -2, B: 1.5, W: 1 } }
+] },
+{ g: 14, q: '一件承载回忆但已经没用的旧物，你会？', o: [
+  { t: '留着，它不只是个东西', s: { 语: 2, 史: 1 }, d: { I: 0.5, G: 1.5, W: 1.5 } },
+  { t: '拍张照留个念，然后把实物处理掉', s: { 化: 2, 地: 1 }, d: { I: 0, C: 1, W: 1, G: 0.5 } },
+  { t: '果断扔掉，旧的不去新的不来', s: { 物: 2, 数: 1 }, d: { I: 0, R: 1.5, C: 1.5, W: -1 } }
+] },
+{ g: 14, q: '有机会重回小时候住过的地方，你会？', o: [
+  { t: '一定要去，那里有我很多记忆', s: { 语: 2, 地: 1 }, d: { I: 0, G: 1.5, W: 1.5, B: 1 } },
+  { t: '顺路就去看看，不去也不遗憾', s: { 化: 2, 英: 1 }, d: { I: -0.5, W: 1, B: 1 } },
+  { t: '不想回去，过去就过去了', s: { 数: 2, 物: 1 }, d: { I: 1, R: 1.5, W: -1.5 } }
+] },
+{ g: 14, q: '关于童年，你记得最多的是？', o: [
+  { t: '那些具体的画面和当时的情绪', s: { 语: 2, 史: 1 }, d: { I: 0.5, G: 1, W: 1.5 } },
+  { t: '一些人、一些片段，零零散散', s: { 生: 2, 地: 1 }, d: { I: 0, W: 1, B: 1 } },
+  { t: '记不太清了，也不太想翻旧账', s: { 英: 2, 数: 1 }, d: { I: -0.5, R: 1, W: -1 } }
+] },
+
+// ---------- 题组15：边界与冒犯 ----------
+{ g: 15, ie: 1, q: '过年亲戚一直追问你工资和对象，你会？', o: [
+  { t: '冷下脸，直接回怼或者起身走开', s: { 数: 2, 物: 1 }, d: { I: 1, R: 2, B: -1.5 } },
+  { t: '用圆滑的话术糊弄过去，甚至反客为主', s: { 政: 2, 化: 1 }, d: { I: -1, R: 1, C: 1.5 } },
+  { t: '尴尬笑笑，能躲就躲', s: { 生: 2, 语: 1 }, d: { I: 0, R: -0.5, B: 1.5 } }
+] },
+{ g: 15, ie: 1, q: '身边的人总找你帮忙，你会？', o: [
+  { t: '直接拒绝，绝不得寸进尺', s: { 数: 2, 物: 1 }, d: { I: 1, R: 2, C: 1 } },
+  { t: '帮，但把界限提前说清楚', s: { 政: 2, 化: 1 }, d: { I: -0.5, R: 1.5, C: 2 } },
+  { t: '不好意思拒绝，能帮就帮了', s: { 语: 2, 生: 1 }, d: { I: 0, R: -1, B: 2 } }
+] },
+{ g: 15, q: '有人开了个让你不舒服的玩笑，你会？', o: [
+  { t: '当场说“这个玩笑不好笑”', s: { 物: 2, 数: 1 }, d: { I: 0, R: 1.5, C: 1.5 } },
+  { t: '用更狠的玩笑怼回去，让对方下不来台', s: { 英: 2, 化: 1 }, d: { I: -1, R: 1, W: 1, B: 0.5 } },
+  { t: '表面笑笑，心里把这个人拉黑', s: { 史: 2, 数: 1 }, d: { I: 1.5, G: 1, R: 0.5, B: -1 } }
+] },
+{ g: 15, q: '有人未经允许翻你手机或者私人物品，你会？', o: [
+  { t: '直接说不行，这是我的底线', s: { 物: 2, 政: 1 }, d: { I: 0.5, R: 2, C: 1.5 } },
+  { t: '无所谓，我没什么不能看的', s: { 英: 2, 地: 1 }, d: { I: -1, B: 2, W: 1 } },
+  { t: '心里很不舒服，但当时没说出口', s: { 语: 2, 生: 1 }, d: { I: 0.5, R: -1, B: 1.5 } }
+] },
+{ g: 15, q: '下面哪种人你最受不了？', o: [
+  { t: '没有边界感、随便越界的人', s: { 数: 2, 物: 1 }, d: { I: 1, R: 2, B: -1.5 } },
+  { t: '虚伪算计、当面一套背后一套的人', s: { 史: 2, 政: 1 }, d: { I: 0, G: 1.5, R: 1, B: -1 } },
+  { t: '冷漠自私、对谁都没有感情的人', s: { 语: 2, 生: 1 }, d: { I: 0, B: 2, W: 1.5, R: -1 } }
+] }
+);
+
+/*==== bank4.js ====*/
+/* ============ 题库 4 / 4：题组 16-20（幽默日常 / 看人魅力 / 未来未知 / 生命遗憾 / 表达立场） ============ */
+BANK.push(
+// ---------- 题组16：幽默与日常 ----------
+{ g: 16, ie: 1, q: '一群人在一起开玩笑，你通常？', o: [
+  { t: '主动抛梗，把气氛炒起来', s: { 英: 2, 政: 1 }, d: { I: -2, W: 1.5, B: 1 } },
+  { t: '适时接一句，不多不少', s: { 化: 2, 物: 1 }, d: { I: -0.5, R: 1, W: 1, B: 1 } },
+  { t: '默默在旁边笑，不太插话', s: { 史: 2, 数: 1 }, d: { I: 1.5, G: 1, W: 0.5 } }
+] },
+{ g: 16, ie: 1, q: '你最容易因为什么笑出声？', o: [
+  { t: '生活里那些沙雕的、莫名好笑的瞬间', s: { 英: 2, 生: 1 }, d: { I: -1.5, W: 1.5, B: 1, G: -0.5 } },
+  { t: '别人特别精准的一句吐槽或讽刺', s: { 政: 2, 化: 1 }, d: { I: -0.5, R: 1, W: 1 } },
+  { t: '冷幽默、黑色幽默，越想越好笑', s: { 史: 2, 数: 1 }, d: { I: 1, G: 1.5, R: 0.5, W: 1 } }
+] },
+{ g: 16, q: '别人拿你开玩笑，你会？', o: [
+  { t: '跟着一起自嘲，气氛最重要', s: { 英: 2, 化: 1 }, d: { I: -2, B: 1.5, W: 1 } },
+  { t: '不介意，随便说', s: { 生: 2, 地: 1 }, d: { I: 0, B: 2, W: 1 } },
+  { t: '看关系，过界了我会冷脸', s: { 物: 2, 数: 1 }, d: { I: 0.5, R: 1.5, C: 1 } }
+] },
+{ g: 16, q: '严肃场合有人说了句不合适的话，你会？', o: [
+  { t: '帮忙打个圆场，把话接过去', s: { 政: 2, 化: 1 }, d: { I: -1.5, C: 1.5, B: 1.5, W: 1 } },
+  { t: '装作没听见，继续自己的事', s: { 物: 2, 英: 1 }, d: { I: 0, C: 1, R: 1 } },
+  { t: '心里默默记下这个人和这句话', s: { 史: 2, 数: 1 }, d: { I: 1, G: 1.5, R: 0.5 } }
+] },
+{ g: 16, q: '你的快乐主要来自？', o: [
+  { t: '和朋友热热闹闹地待在一起', s: { 英: 2, 政: 1 }, d: { I: -2, B: 1.5, W: 1 } },
+  { t: '生活里那些微小但确定的瞬间', s: { 生: 2, 语: 1 }, d: { I: 0, W: 1.5, B: 1.5 } },
+  { t: '一个人安安静静地待着', s: { 数: 2, 史: 1 }, d: { I: 2, R: 1, W: -0.5 } }
+] },
+
+// ---------- 题组17：看人与魅力 ----------
+{ g: 17, ie: 1, q: '第一次见一个人，你最先注意什么？', o: [
+  { t: '看谈吐和分寸，懂不懂事', s: { 政: 2, 化: 1 }, d: { I: -1, R: 1, C: 1.5 } },
+  { t: '看眼神真不真诚', s: { 语: 2, 生: 1 }, d: { I: 0, R: -1, B: 1.5, W: 1 } },
+  { t: '看气场和实力，这人有没有东西', s: { 物: 2, 史: 1 }, d: { I: 0.5, R: 1.5, C: 1.5 } }
+] },
+{ g: 17, ie: 1, q: '你最欣赏哪种人？', o: [
+  { t: '靠谱、能扛事、说到做到', s: { 物: 2, 政: 1 }, d: { I: 0, R: 1.5, C: 2 } },
+  { t: '温柔、有共情力，能接住别人的情绪', s: { 语: 2, 生: 1 }, d: { I: 0, R: -1.5, B: 2, W: 1.5 } },
+  { t: '有趣、会玩、活得松弛的人', s: { 英: 2, 地: 1 }, d: { I: -1.5, B: 1.5, W: 1.5, G: -0.5 } }
+] },
+{ g: 17, q: '你最讨厌哪种人？', o: [
+  { t: '蠢还不自知，永远讲不通的人', s: { 物: 2, 数: 1 }, d: { I: 0.5, R: 1.5, C: 1, B: -1 } },
+  { t: '精于算计、见风使舵的人', s: { 史: 2, 政: 1 }, d: { I: 0.5, G: 1.5, R: 1, B: -1 } },
+  { t: '冷漠自私、从不考虑别人的人', s: { 语: 2, 生: 1 }, d: { I: 0, B: 2, W: 1.5, R: -1 } }
+] },
+{ g: 17, q: '你的朋友圈，通常是？', o: [
+  { t: '经常发日常和心情，挺热闹的', s: { 英: 2, 生: 1 }, d: { I: -2, W: 1.5, B: 1 } },
+  { t: '偶尔发点重要的，平时很少', s: { 化: 2, 政: 1 }, d: { I: -0.5, C: 1, W: 1, B: 1 } },
+  { t: '基本不发，或者仅自己可见', s: { 数: 2, 史: 1 }, d: { I: 1.5, R: 1, B: -1 } }
+] },
+{ g: 17, q: '你觉得一个人身上什么最难得？', o: [
+  { t: '永远清醒的头脑', s: { 数: 2, 物: 1 }, d: { I: 1, R: 2, W: -1 } },
+  { t: '永远对生活有热情', s: { 英: 2, 地: 1 }, d: { I: -1, W: 1.5, B: 1.5, G: -0.5 } },
+  { t: '永远温柔的心', s: { 语: 2, 生: 1 }, d: { I: 0, R: -1.5, B: 2, W: 1.5 } }
+] },
+
+// ---------- 题组18：未来与未知 ----------
+{ g: 18, ie: 1, q: '想到未来，你的第一反应是？', o: [
+  { t: '先做规划，把该准备的准备好', s: { 物: 2, 政: 1 }, d: { I: 0, R: 1.5, C: 2 } },
+  { t: '挺期待的，未知意味着可能', s: { 英: 2, 地: 1 }, d: { I: -1.5, W: 1.5, B: 1, G: -0.5 } },
+  { t: '走一步看一步，想了也没用', s: { 生: 2, 史: 1 }, d: { I: 0, G: 1.5, B: 1, C: -1 } }
+] },
+{ g: 18, ie: 1, q: '突然有个去外地或外国发展的机会，你会？', o: [
+  { t: '立刻答应，趁年轻出去看看', s: { 英: 2, 地: 1 }, d: { I: -1.5, C: 1, W: 1, B: 1, G: -0.5 } },
+  { t: '先把风险和收益算清楚再决定', s: { 物: 2, 政: 1 }, d: { I: 0, R: 2, C: 1.5 } },
+  { t: '不想动，现在的生活就挺好', s: { 史: 2, 生: 1 }, d: { I: 1, G: 1.5, B: 1, C: -1 } }
+] },
+{ g: 18, q: '面对各种不确定性，你更接近？', o: [
+  { t: '必须有备用方案，不然心里不安', s: { 物: 2, 数: 1 }, d: { I: 0.5, R: 1.5, C: 2 } },
+  { t: '接受波动，反正计划赶不上变化', s: { 化: 2, 地: 1 }, d: { I: 0, R: 1, B: 1, W: 1 } },
+  { t: '随它去，该来的总会来', s: { 生: 2, 史: 1 }, d: { I: 0, G: 1.5, B: 1, C: -1.5 } }
+] },
+{ g: 18, q: '你理想的生活状态是？', o: [
+  { t: '安稳、温暖，有家有烟火气', s: { 化: 2, 生: 1 }, d: { I: -1, W: 1.5, B: 1.5 } },
+  { t: '自由、一直在路上的感觉', s: { 地: 2, 英: 1 }, d: { I: -0.5, W: 1.5, B: 1, C: -0.5 } },
+  { t: '一个人安静自足，不被打扰', s: { 数: 2, 史: 1 }, d: { I: 2, R: 1, W: -0.5 } }
+] },
+{ g: 18, q: '如果人生能重来一次，你会？', o: [
+  { t: '大概还是走现在这条路', s: { 物: 2, 政: 1 }, d: { I: 0, R: 1.5, C: 1.5 } },
+  { t: '换一种完全不同的活法试试', s: { 英: 2, 地: 1 }, d: { I: -1.5, W: 1.5, B: 1, G: -0.5 } },
+  { t: '可能什么都不改，有些事就是注定的', s: { 史: 2, 生: 1 }, d: { I: 0.5, G: 2, B: 1 } }
+] },
+
+// ---------- 题组19：生命与遗憾 ----------
+{ g: 19, ie: 1, q: '经历过一次重要的失去后，你会？', o: [
+  { t: '很快调整过来，生活还得继续', s: { 物: 2, 政: 1 }, d: { I: 0, R: 1, C: 2 } },
+  { t: '悲伤很久，然后慢慢和自己和解', s: { 语: 2, 地: 1 }, d: { I: 0, R: -1.5, B: 1.5, G: 1.5 } },
+  { t: '自己消化，不太跟别人提', s: { 数: 2, 史: 1 }, d: { I: 1.5, R: 1, G: 1, B: -0.5 } }
+] },
+{ g: 19, ie: 1, q: '回头看，你最遗憾的是？', o: [
+  { t: '当初没勇气去做的事', s: { 地: 2, 英: 1 }, d: { I: -1, W: 1.5, B: 1, C: 1 } },
+  { t: '曾经伤害过的人', s: { 语: 2, 生: 1 }, d: { I: 0, R: -1, B: 2, W: 1.5 } },
+  { t: '没什么遗憾，过去了就是过去了', s: { 数: 2, 物: 1 }, d: { I: 1, R: 2, W: -1 } }
+] },
+{ g: 19, q: '如果聊到生死这种话题，你？', o: [
+  { t: '能很坦然地讨论，这是自然规律', s: { 史: 2, 物: 1 }, d: { I: 0, R: 1, G: 2 } },
+  { t: '会有点回避，情绪上不太想碰', s: { 语: 2, 生: 1 }, d: { I: 0, R: -1, W: 1.5, B: 1 } },
+  { t: '觉得顺其自然，想那么多干嘛', s: { 生: 2, 地: 1 }, d: { I: 0, W: 1.5, B: 1, G: 1 } }
+] },
+{ g: 19, q: '如果只剩最后一天，你会怎么过？', o: [
+  { t: '一个人待着，把手头的事情收好尾', s: { 数: 2, 物: 1 }, d: { I: 2, R: 1.5, W: -1 } },
+  { t: '去见所有爱的人，好好告别', s: { 语: 2, 英: 1 }, d: { I: -1.5, W: 2, B: 2 } },
+  { t: '找个安静的地方，把这一生慢慢过一遍', s: { 史: 2, 地: 1 }, d: { I: 0.5, G: 2, W: 1.5 } }
+] },
+{ g: 19, q: '你相信命运吗？', o: [
+  { t: '不信，我命由我', s: { 政: 2, 物: 1 }, d: { I: -1, R: 1, C: 2 } },
+  { t: '一半一半，努力和运气都有', s: { 化: 2, 地: 1 }, d: { I: 0, R: 1, B: 1, W: 1 } },
+  { t: '信，很多事早就注定好了', s: { 史: 2, 生: 1 }, d: { I: 0.5, G: 2, B: 1.5 } }
+] },
+
+// ---------- 题组20：表达与立场 ----------
+{ g: 20, ie: 1, q: '大家在群里聊一个你不认同的观点，你会？', o: [
+  { t: '直接反驳，把道理讲明白', s: { 物: 2, 数: 1 }, d: { I: 0, R: 2, C: 1.5 } },
+  { t: '委婉表达自己的看法，点到为止', s: { 化: 2, 政: 1 }, d: { I: -0.5, R: 1, C: 1, B: 1 } },
+  { t: '不发言，心里有数就行', s: { 数: 2, 史: 1 }, d: { I: 1.5, R: 1, B: -0.5 } }
+] },
+{ g: 20, ie: 1, q: '你要发一条朋友圈，通常是？', o: [
+  { t: '随手就发，开心最重要', s: { 英: 2, 生: 1 }, d: { I: -2, W: 1, B: 1 } },
+  { t: '想半天措辞，发完还会改', s: { 化: 2, 语: 1 }, d: { I: -0.5, W: 1.5, R: -1 } },
+  { t: '基本不发，不想被看见', s: { 数: 2, 史: 1 }, d: { I: 1.5, R: 1, B: -1 } }
+] },
+{ g: 20, q: '观点发生冲突时，你的方式是？', o: [
+  { t: '对事不对人，把事实摆出来', s: { 物: 2, 数: 1 }, d: { I: 0, R: 2, C: 1, B: 1 } },
+  { t: '看场合和对象，话说七分', s: { 政: 2, 化: 1 }, d: { I: -0.5, R: 1, C: 1.5, B: 1 } },
+  { t: '很讨厌冲突，能不说就不说', s: { 语: 2, 生: 1 }, d: { I: 0.5, R: -1, B: 1.5 } }
+] },
+{ g: 20, q: '别人误解了你说的话，你会？', o: [
+  { t: '马上解释清楚，不能让人误会', s: { 物: 2, 化: 1 }, d: { I: 0, R: 1.5, C: 1.5 } },
+  { t: '算了，不解释，时间长了自然明白', s: { 英: 2, 地: 1 }, d: { I: -0.5, B: 1.5, W: 1 } },
+  { t: '以后少说点，省得麻烦', s: { 数: 2, 史: 1 }, d: { I: 1.5, R: 1, B: -1 } }
+] },
+{ g: 20, q: '你更喜欢怎么表达自己？', o: [
+  { t: '直接说出来，不绕弯子', s: { 英: 2, 政: 1 }, d: { I: -1.5, C: 1, B: 1 } },
+  { t: '用文字写下来，或者用行动', s: { 语: 2, 化: 1 }, d: { I: 0.5, R: -0.5, W: 1.5, B: 1 } },
+  { t: '不说，自己知道就行', s: { 数: 2, 史: 1 }, d: { I: 2, R: 1, W: -0.5 } }
+] }
+);
+
+/*==== bank_patch.js ====*/
+/* ============ 题库校准补丁（在 100 题之后、引擎之前执行） ============
+   用途：调整“哪些选项更像哪一科”的归属，让偏感性的学科（地理/化学/生物/历史）
+   有足够多、足够准的落点，避免理性学科一家独大。
+   {q: 题号(0-99), o: 选项号} —— s 为完整替换的学科权重，d 为可选的特质替换。 */
+var BANK_TEXT_FIXES = [
+  { q: 49, t: '关于人生，你更愿意相信哪一种说法？' },
+  { q: 94, t: '关于命运，你更相信哪一种说法？' }
+];
+
+var BANK_OPTION_ADD = [
+  // 社交 / 聚会 / 亲密关系题：给“低社交需求、内向理性”的人补的额外选项
+  { q: 0, o: { t: '干脆不过去，等下一趟电梯', s: { 数: 2, 史: 1 }, d: { I: 2, R: 1, B: -1 } } },
+  { q: 5, o: { t: '回一句「你们玩」，然后把手机放下', s: { 数: 2 }, d: { I: 2, R: 1, W: -1 } } },
+  { q: 7, o: { t: '待一会儿就找个安静角落待着，等散场', s: { 数: 2, 史: 1 }, d: { I: 1.5, R: 1, B: -0.5 } } },
+  { q: 9, o: { t: '说去不了，也懒得编理由', s: { 数: 2 }, d: { I: 1.5, R: 1.5, B: -1 } } },
+  { q: 70, o: { t: '提前躲进房间，能不碰面就不碰面', s: { 数: 2, 史: 1 }, d: { I: 2, R: 1, B: -1 } } },
+  { q: 71, o: { t: '假装没看到消息', s: { 数: 2, 史: 1 }, d: { I: 2, R: 1.5, B: -1 } } },
+  { q: 83, o: { t: '发完就关评论，不想应付回复', s: { 数: 2, 史: 1 }, d: { I: 1.5, R: 1, B: -1 } } }
+];
+
+var BANK_PATCHES = [
+  // ---------- 地理：把“远方 / 自由 / 豁达 / 愈合后的乐观”从副科扶正 ----------
+  { q: 19, o: 2, s: { 地: 2, 生: 1 } },   // 算了，懒得折腾
+  { q: 28, o: 2, s: { 地: 2, 英: 1 } },   // 尊重TA的选择
+  { q: 29, o: 0, s: { 地: 2, 英: 1 } },   // 说声没事，很快翻篇
+  { q: 36, o: 1, s: { 地: 2, 生: 1 } },   // 有点失落，但很快接受
+  { q: 37, o: 2, s: { 地: 2, 生: 1 } },   // 迟就迟了，急也没用
+  { q: 38, o: 2, s: { 地: 2, 生: 1 } },   // 随便，都行，不挑
+  { q: 39, o: 2, s: { 地: 2, 生: 1 } },   // 规则是死的，人是活的
+  { q: 40, o: 2, s: { 地: 2, 生: 1 } },   // 乱就乱吧
+  { q: 46, o: 2, s: { 地: 2, 英: 1 } },   // 这是你的生活，你自己决定
+  { q: 47, o: 2, s: { 地: 2, 生: 1 } },   // 先放着不选了
+  { q: 54, o: 1, s: { 地: 2, 英: 1 } },   // 换个方向
+  { q: 57, o: 1, s: { 地: 2, 英: 1 } },   // 不计较，清者自清
+  { q: 77, o: 1, s: { 地: 2, 生: 1 } },   // 不介意，随便说
+  { q: 81, o: 2, s: { 地: 2, 英: 1 } },   // 有趣、会玩、活得松弛
+  { q: 84, o: 1, s: { 地: 2, 英: 1 } },   // 永远对生活有热情
+  { q: 85, o: 1, s: { 地: 2, 英: 1 } },   // 未知意味着可能
+  { q: 86, o: 0, s: { 地: 2, 英: 1 } },   // 趁年轻出去看看
+  { q: 89, o: 1, s: { 地: 2, 英: 1 } },   // 换一种活法
+  { q: 92, o: 2, s: { 地: 2, 生: 1 } },   // 顺其自然，想那么多干嘛
+  { q: 30, o: 0, s: { 英: 2, 地: 1, 政: 1 } },
+  { q: 60, o: 0, s: { 英: 2, 地: 1, 政: 1 } },
+  { q: 35, o: 2, s: { 英: 2, 地: 1, 生: 1 } },
+  { q: 42, o: 2, s: { 生: 2, 地: 1, 史: 1 } },
+  { q: 68, o: 1, s: { 化: 2, 地: 1, 英: 1 } },
+  { q: 76, o: 0, s: { 英: 2, 地: 1, 生: 1 } },
+  { q: 79, o: 1, s: { 生: 2, 语: 1, 地: 1 } },
+  { q: 83, o: 0, s: { 英: 2, 地: 1, 生: 1 } },
+
+  // ---------- 化学：把“分寸 / 火候 / 仪式感 / 带温度的理性”扶正 ----------
+  { q: 6, o: 0, s: { 化: 2, 英: 1 } },    // 提前几天准备派对
+  { q: 15, o: 1, s: { 化: 2, 英: 1 } },   // 笑笑不争
+  { q: 38, o: 1, s: { 化: 2, 英: 1 } },   // 问问同行的人
+  { q: 59, o: 0, s: { 化: 2, 英: 1 } },   // 主动说个笑话接气氛
+  { q: 78, o: 0, s: { 化: 2, 政: 1 } },   // 帮忙打圆场
+  { q: 44, o: 1, s: { 化: 1, 英: 1, 生: 1 } },  // 小仪式有一点就行
+
+  // ---------- 生物：从理性向感性回落的“天真 / 心软 / 治愈” ----------
+  { q: 8, o: 2, s: { 生: 2, 物: 1 } },    // 等大家一起散场
+  { q: 52, o: 0, s: { 英: 2, 地: 1, 生: 1 } },
+  { q: 56, o: 2, s: { 生: 2, 语: 1 } },   // 一边抱怨一边忍
+  { q: 67, o: 1, s: { 化: 2, 生: 1, 地: 1 } },
+  { q: 71, o: 2, s: { 生: 2, 语: 1 } },   // 不好意思拒绝
+  { q: 84, o: 2, s: { 生: 2, 语: 1 } },   // 永远温柔的心
+
+  // ---------- 历史：略内向的沉重、旁观、记很久 ----------
+  { q: 15, o: 2, s: { 史: 2, 数: 1 } },   // 冷下脸，把人划出去
+  { q: 24, o: 2, s: { 史: 2, 语: 1 } },   // 那种感觉会记很久
+  { q: 50, o: 2, s: { 史: 2, 语: 1 } },   // 沉默很久自己消化
+  { q: 51, o: 2, s: { 史: 2, 语: 1 } },   // 表面没事，心里记很久
+  { q: 54, o: 2, s: { 史: 2, 语: 1 } },   // 怀疑努力的意义
+  { q: 90, o: 2, s: { 史: 2, 数: 1 } },   // 自己消化，不跟别人提
+  { q: 61, o: 2, s: { 数: 2, 史: 1, 生: 1 } },
+
+  // ---------- 政治/物理：把几处明显不属于它们的选项还回去 ----------
+  { q: 19, o: 1, s: { 政: 2, 物: 1 } },   // 找平台投诉
+  { q: 41, o: 0, s: { 物: 2, 化: 1 } }    // 必须点掉红点（秩序强迫）
+];
+
+(function applyBankPatches() {
+  BANK_TEXT_FIXES.forEach(function (p) {
+    if (BANK[p.q]) BANK[p.q].q = p.t;
+  });
+  BANK_PATCHES.forEach(function (p) {
+    var opt = BANK[p.q] && BANK[p.q].o[p.o];
+    if (!opt) { console.warn('patch missing', p.q, p.o); return; }
+    opt.s = p.s;
+    if (p.d) opt.d = p.d;
+  });
+  BANK_OPTION_ADD.forEach(function (p) {
+    var q = BANK[p.q];
+    if (!q) { console.warn('add missing question', p.q); return; }
+    q.o.push(p.o);
+  });
+})();
+
+/*==== engine.js ====*/
+/* ============ 评分 / 抽题 / 争议判定 / 细化引擎 ============ */
+/* 调参区：这些常数由 validate.js 的模拟结果来校准 */
+var CFG = {
+  GAP: 6,             // 与“另一科”差距小于 max(GAP, 最高分×GAP_REL) 时，视为“结果不够鲜明”
+  GAP_REL: 0.18,
+  REFINE_MULT: 2.5,  // 细化题的计分倍率
+  TANH_SCALE: 1.15,  // 单题平均轴值的 tanh 尺度（仅用于雷达图）
+  SHRINK: 14,        // 收缩系数：向“随机作答的 1/3”收缩，抑制少样本学科虚高
+  SCORE_MODE: 'ratio'// abs = 绝对分；ratio = 按可选项供给归一化
+};
+
+var REFINE_CORE = {
+  '物理,化学': [
+    { g: 5, q: '如果有人在饭局上，用阴阳怪气的话当众调侃你的痛处，你会？', o: [
+      { t: '当场冷脸，用事实怼回去，哪怕把场面彻底搞僵也无所谓', s: { 物: 3 }, d: { I: 0.5, R: 2, C: 1.5 } },
+      { t: '顺势自嘲一句，把尴尬化于无形，甚至反将对方一军', s: { 化: 3 }, d: { I: -0.5, R: 1, C: 1.5, W: 1, B: 1 } }
+    ] },
+    { g: 3, q: '和很在乎的人因为一件重要的事起了严重分歧，对方开始大哭，你会？', o: [
+      { t: '保持绝对冷静，等对方哭完，再把对错一条条讲清楚', s: { 物: 3 }, d: { I: 0.5, R: 2, C: 1 } },
+      { t: '先去厨房煮碗面端过来，说“先吃，吃完再骂”，再慢慢谈', s: { 化: 3 }, d: { I: -0.5, R: -0.5, C: 1, W: 1.5, B: 1.5 } }
+    ] },
+    { g: 12, q: '接手一个已经完全乱套的烂摊子，你的第一步是？', o: [
+      { t: '快刀斩乱麻，先定几条铁规矩，不行的人直接出局', s: { 物: 3 }, d: { I: 0, R: 1.5, C: 2 } },
+      { t: '先请核心的人吃顿饭，摸清各方的暗流和底线再动', s: { 化: 3 }, d: { I: -1, R: 0.5, C: 1, B: 1.5, W: 1 } }
+    ] },
+    { g: 17, q: '你觉得什么样的人最难对付？', o: [
+      { t: '没有逻辑、不可理喻、永远讲不通的人', s: { 物: 3 }, d: { I: 0.5, R: 2, C: 1 } },
+      { t: '油盐不进、软硬不吃、根本找不到弱点的人', s: { 化: 3 }, d: { I: 0, R: 0.5, C: 1.5, W: 1, B: 1 } }
+    ] },
+    { g: 9, q: '关于生活里的仪式感，你更接近？', o: [
+      { t: '没必要太讲究，把每一天过扎实比什么仪式都强', s: { 物: 3 }, d: { I: 0, R: 1.5, C: 1.5, W: -1 } },
+      { t: '会在意那些小仪式，日子需要一点讲究和余味', s: { 化: 3 }, d: { I: 0, R: 0.5, C: 1, W: 2, B: 1 } }
+    ] }
+  ],
+  '生物,地理': [
+    { g: 11, q: '如果查出身体有一个难以根治的小毛病，你会？', o: [
+      { t: '接受它成为身体的一部分，更珍惜当下，可能养只小动物陪着', s: { 生: 3 }, d: { I: 0.5, R: -0.5, W: 1.5, B: 1.5, G: 1 } },
+      { t: '觉得人生苦短，趁还能走，想去那些没去过的地方看看', s: { 地: 3 }, d: { I: -0.5, W: 1.5, B: 1, G: 1, C: 0.5 } }
+    ] },
+    { g: 6, q: '好朋友遭遇了很大的不幸，你会怎么安慰TA？', o: [
+      { t: '安安静静陪着，给TA做顿饭、抱一抱，让TA感受当下的温度', s: { 生: 3 }, d: { I: 0.5, R: -1, W: 1.5, B: 2 } },
+      { t: '带TA去个开阔的地方走走，告诉TA人其实很渺小，都会过去', s: { 地: 3 }, d: { I: -1, W: 1.5, B: 1.5, G: 1, C: 1 } }
+    ] },
+    { g: 5, q: '在一段极度压抑的时光里，支撑你走出来的动力更接近？', o: [
+      { t: '路边偶然看到的一朵小花，或者陌生人的一点微小善意', s: { 生: 3 }, d: { I: 0, R: -1, W: 2, B: 1.5, G: 1 } },
+      { t: '一种“不甘心这辈子就这样了”的不甘，想去更大的世界', s: { 地: 3 }, d: { I: 0, R: 0.5, W: 1.5, B: 1, G: 1.5, C: 1 } }
+    ] },
+    { g: 7, q: '一个人发呆的时候，你更容易飘向哪里？', o: [
+      { t: '想一些很小、很柔软的事，心里会慢慢静下来', s: { 生: 3 }, d: { I: 0.5, R: -1, W: 2, B: 1.5, G: 0.5 } },
+      { t: '看着远处，心里生出一种说不清的辽阔和失落', s: { 地: 3 }, d: { I: 0, W: 1.5, B: 1.5, G: 1.5, C: 0.5 } }
+    ] },
+    { g: 15, q: '面对别人的恶意指责，如果你选择了原谅，更可能是因为？', o: [
+      { t: '觉得每个人都有自己的局限，算了，大家活着都不容易', s: { 生: 3 }, d: { I: 0, R: -1, B: 2, W: 1, G: 1 } },
+      { t: '觉得为这种事内耗不值得，我还有更远的地方要去', s: { 地: 3 }, d: { I: 1, R: 1, C: 1, W: 1, B: 1, G: 1 } }
+    ] }
+  ]
+};
+
+var PAIR_KEYS = { '物理化学': ['物理', '化学'], '生物地理': ['生物', '地理'] };
+
+// ---------- 初始化：扩展题库数据 ----------
+function initBank() {
+  BANK.forEach(function (q, qi) {
+    q.id = 'b' + qi;
+    q.opt = q.o.map(function (o, oi) {
+      var s = {};
+      for (var k in o.s) s[SUBJ_KEYS[k]] = o.s[k];
+      var d = {};
+      for (var t in o.d) d[t] = o.d[t];
+      return { qi: qi, oi: oi, text: o.t, s: s, d: d, isCore: false };
+    });
+  });
+  // 细化核心题也展开成同样的结构
+  for (var pairKey in REFINE_CORE) {
+    var list = REFINE_CORE[pairKey];
+    list.forEach(function (q, qi) {
+      q.id = 'c-' + pairKey + '-' + qi;
+      q.opt = q.o.map(function (o, oi) {
+        var s = {};
+        for (var k in o.s) s[SUBJ_KEYS[k]] = o.s[k];
+        var d = {};
+        for (var t in o.d) d[t] = o.d[t];
+        return { qi: qi, oi: oi, text: o.t, s: s, d: d, isCore: true };
+      });
+    });
+  }
+}
+
+// ---------- 抽题：40 题 = 20 题组 × 2 题，优先内向外向分流题 ----------
+function shuffle(arr, rng) {
+  rng = rng || Math.random;
+  for (var i = arr.length - 1; i > 0; i--) {
+    var j = Math.floor(rng() * (i + 1));
+    var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+  }
+  return arr;
+}
+
+function drawQuestions(rng) {
+  rng = rng || Math.random;
+  var byGroup = {};
+  BANK.forEach(function (q) { (byGroup[q.g] = byGroup[q.g] || []).push(q); });
+  var picked = [];
+  Object.keys(byGroup).forEach(function (g) {
+    var pool = shuffle(byGroup[g].slice(), rng);
+    var iePool = pool.filter(function (q) { return q.ie; });
+    var first = iePool.length ? iePool[Math.floor(rng() * iePool.length)] : pool[0];
+    picked.push(first);
+    var rest = pool.filter(function (q) { return q !== first; });
+    picked.push(rest[Math.floor(rng() * rest.length)]);
+  });
+  return shuffle(picked, rng).map(function (q) { return q.id; });
+}
+
+function getBankQ(id) {
+  for (var i = 0; i < BANK.length; i++) if (BANK[i].id === id) return BANK[i];
+  return null;
+}
+function getCoreQ(id) {
+  for (var pairKey in REFINE_CORE) {
+    var list = REFINE_CORE[pairKey];
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+  }
+  return null;
+}
+function getQuestion(id) {
+  var q = getBankQ(id);
+  if (q) return q;
+  return getCoreQ(id);
+}
+
+// ---------- 会话状态 ----------
+function newSession(rng) {
+  return {
+    qids: drawQuestions(rng),
+    step: 0,
+    answers: [],     // { id, oi, mult }
+    phase: 'main',   // main | refine
+    pair: null,      // { key, A, B, namesKey }
+    refineIds: null,
+    ambiguous: null,
+    finished: false
+  };
+}
+
+// ---------- 计分 ----------
+function rawScores(answers, pair) {
+  var subj = {}, avail = {}, trait = { I: 0, R: 0, C: 0, W: 0, G: 0, B: 0 }, wsum = 0;
+  var pairSet = pair ? [pair.A, pair.B] : null;
+  Object.keys(SUBJECTS).forEach(function (k) { subj[k] = 0; avail[k] = 0; });
+  answers.forEach(function (a) {
+    var q = getQuestion(a.id);
+    if (!q) return;
+    var opt = q.opt[a.oi];
+    var m = a.mult || 1;
+    var isRefine = m !== 1;
+    for (var t in opt.d) trait[t] += opt.d[t] * m;
+    wsum += m;
+    q.opt.forEach(function (o) {
+      for (var k in o.s) {
+        if (isRefine && pairSet && k !== pairSet[0] && k !== pairSet[1]) continue;
+        avail[k] += o.s[k] * m;
+      }
+    });
+    for (var k2 in opt.s) {
+      if (isRefine && pairSet && k2 !== pairSet[0] && k2 !== pairSet[1]) continue;
+      if (subj[k2] !== undefined) subj[k2] += opt.s[k2] * m;
+    }
+  });
+  return { subj: subj, avail: avail, trait: trait, wsum: Math.max(wsum, 1), n: answers.length };
+}
+
+function finalize(answers, pair) {
+  var raw = rawScores(answers, pair);
+  var tn = {};
+  TRAITS.forEach(function (t) { tn[t] = Math.tanh((raw.trait[t] / raw.wsum) / CFG.TANH_SCALE); });
+  var ratioScale = 100;
+  var ranked = Object.keys(SUBJECTS).map(function (name) {
+    var ideal = SUBJECTS[name].ideal, dist = 0, wsum = 0;
+    TRAITS.forEach(function (t, i) {
+      dist += TRAIT_WEIGHT[i] * Math.abs(tn[t] - ideal[i]);
+      wsum += TRAIT_WEIGHT[i];
+    });
+    var match = Math.max(0, 1 - dist / (2 * wsum));      // 仅用于展示
+    var base = raw.subj[name];
+    var score = base;
+    if (CFG.SCORE_MODE === 'ratio') {
+      var avail = raw.avail[name];
+      var K = CFG.SHRINK;
+      score = ((base + K / 3) / (avail + K)) * ratioScale;
+    }
+    return { name: name, base: base, avail: raw.avail[name], match: match, score: score };
+  }).sort(function (a, b) { return b.score - a.score || a.name.localeCompare(b.name); });
+  return { ranked: ranked, tn: tn, raw: raw };
+}
+
+// ---------- 争议判定：结果不够鲜明，且卡在 物理↔化学 / 生物↔地理 这一对 ----------
+function detectAmbiguity(result) {
+  var r = result.ranked;
+  var top = r[0];
+  var scoreMap = {};
+  r.forEach(function (x) { scoreMap[x.name] = x.score; });
+  var best = null;
+  for (var key in REFINE_CORE) {
+    var parts = key.split(',');
+    var A = parts[0], B = parts[1];
+    if (top.name !== A && top.name !== B) continue;
+    var other = top.name === A ? B : A;
+    var diff = top.score - scoreMap[other];
+    var limit = Math.max(CFG.GAP, top.score * CFG.GAP_REL);
+    if (diff <= limit && (!best || diff < best.gap)) {
+      best = { pair: { key: key, A: A, B: B }, gap: diff, top: top.name, other: other };
+    }
+  }
+  return best;
+}
+
+function scoreOf(result, name) {
+  for (var i = 0; i < result.ranked.length; i++) {
+    if (result.ranked[i].name === name) return result.ranked[i].score;
+  }
+  return 0;
+}
+
+function stillClose(result, pair) {
+  return Math.abs(scoreOf(result, pair.A) - scoreOf(result, pair.B)) <= 2.4;
+}
+
+// ---------- 争议题组统计 ----------
+function disputedGroups(answers, A, B) {
+  var gScore = {}, gHits = {};
+  answers.forEach(function (a) {
+    if ((a.mult || 1) !== 1) return; // 只统计主测的题
+    var q = getBankQ(a.id);
+    if (!q) return;
+    var opt = q.opt[a.oi];
+    var wa = opt.s[A] || 0, wb = opt.s[B] || 0;
+    var hasA = q.opt.some(function (o) { return (o.s[A] || 0) >= 2; });
+    var hasB = q.opt.some(function (o) { return (o.s[B] || 0) >= 2; });
+    var s = 0;
+    if (wa > 0 && wb > 0) s = 3;               // 同一个选项同时沾两边
+    else if (hasA && hasB) s = (wa > 0 || wb > 0) ? 2 : 1;  // 题目本身两边都有强选项
+    if (s > 0) {
+      gScore[q.g] = (gScore[q.g] || 0) + s;
+      (gHits[q.g] = gHits[q.g] || []).push(q.id);
+    }
+  });
+  return { gScore: gScore, gHits: gHits };
+}
+
+function pairOptionCount(q, A, B) {
+  var c = 0;
+  q.opt.forEach(function (o) {
+    if (Math.max(o.s[A] || 0, o.s[B] || 0) >= 2) c++;
+  });
+  return c;
+}
+
+// ---------- 细化题组：3 道争议题组的题 + 2 道命定区分题 ----------
+function buildRefine(session) {
+  var pair = session.pair;
+  var A = pair.A, B = pair.B;
+  var used = {};
+  session.answers.forEach(function (a) { used[a.id] = true; });
+  var dg = disputedGroups(session.answers, A, B);
+  var groupOrder = Object.keys(dg.gScore).sort(function (a, b) {
+    return dg.gScore[b] - dg.gScore[a] || Number(a) - Number(b);
+  });
+  // 同一题组内按“两边都有强选项”的程度排序
+  var picked = [];
+  var usedGroups = {};
+  // 第一轮：每个争议题组取一道
+  groupOrder.forEach(function (g) {
+    if (picked.length >= 3) return;
+    var cands = BANK.filter(function (q) {
+      return String(q.g) === String(g) && !used[q.id] && pairOptionCount(q, A, B) >= 1;
+    }).sort(function (x, y) {
+      return pairOptionCount(y, A, B) - pairOptionCount(x, A, B) || String(x.id).localeCompare(String(y.id));
+    });
+    if (cands.length) { picked.push(cands[0]); usedGroups[g] = true; }
+  });
+  // 第二轮：还没满 3 道就补
+  groupOrder.forEach(function (g) {
+    if (picked.length >= 3) return;
+    var cands = BANK.filter(function (q) {
+      return String(q.g) === String(g) && !used[q.id] && pairOptionCount(q, A, B) >= 1 &&
+        picked.every(function (p) { return p.id !== q.id; });
+    }).sort(function (x, y) {
+      return pairOptionCount(y, A, B) - pairOptionCount(x, A, B) || String(x.id).localeCompare(String(y.id));
+    });
+    if (cands.length) picked.push(cands[0]);
+  });
+  // 不足 3 道时用命定区分题补齐，并保证总共 5 道
+  var core = REFINE_CORE[pair.key].slice();
+  // 命定题优先选择与争议题组同主题的
+  var disputedSet = {};
+  groupOrder.forEach(function (g) { disputedSet[g] = true; });
+  var coreSorted = core.map(function (q) {
+    return { q: q, hit: disputedSet[q.g] ? 1 : 0 };
+  }).sort(function (x, y) { return y.hit - x.hit || x.q.id.localeCompare(y.q.id); }).map(function (x) { return x.q; });
+  var need = 5 - picked.length;
+  var corePicked = coreSorted.slice(0, Math.min(need, coreSorted.length));
+  var ids = picked.map(function (q) { return q.id; }).concat(corePicked.map(function (q) { return q.id; }));
+  // 若还不足 5 道（理论上不会），继续从题库同样题组补
+  if (ids.length < 5) {
+    var extra = BANK.filter(function (q) { return !used[q.id] && ids.indexOf(q.id) < 0 && dg.gScore[q.g]; });
+    extra.forEach(function (q) { if (ids.length < 5) ids.push(q.id); });
+  }
+  return ids;
+}
+
+// 对外接口（浏览器与 node 校验共用）
+var Engine = {
+  CFG: CFG,
+  SUBJECTS: SUBJECTS,
+  TRAITS: TRAITS,
+  TRAIT_LABEL: TRAIT_LABEL,
+  BANK: BANK,
+  REFINE_CORE: REFINE_CORE,
+  initBank: initBank,
+  drawQuestions: drawQuestions,
+  newSession: newSession,
+  getQuestion: getQuestion,
+  finalize: finalize,
+  detectAmbiguity: detectAmbiguity,
+  buildRefine: buildRefine,
+  stillClose: stillClose,
+  disputedGroups: disputedGroups,
+  rawScores: rawScores
+};
+
+/*==== app.js ====*/
+/* ============ 页面交互与结果渲染 ============ */
+(function () {
+  var E = Engine;
+  E.initBank();
+
+  var state = {
+    phase: 'cover',      // cover | main | refine | choice | result
+    answers: [],
+    qids: [],
+    step: 0,
+    pair: null,
+    initial: null,
+    refined: null,
+    locked: false
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var screens = { cover: $('screen-cover'), quiz: $('screen-quiz'), choice: $('screen-choice'), result: $('screen-result') };
+  function show(name) {
+    Object.keys(screens).forEach(function (k) { screens[k].classList.toggle('active', k === name); });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // ---------------- 文案素材 ----------------
+  var ROLES = {
+    '语文': '把人心看细、把话说软',
+    '数学': '把边界守住、把道理讲透',
+    '英语': '把门打开、把人接住',
+    '物理': '把事扛稳、把问题拆开',
+    '化学': '把火候看准、把关系调顺',
+    '生物': '把日子过软、把情绪焐热',
+    '政治': '把场面稳住、把事办成',
+    '历史': '把时间拉长、把人看透',
+    '地理': '把世界看宽、把伤口养好'
+  };
+
+  var QUOTES = {
+    '语文': '你看得比别人细，所以也比别人累一点。',
+    '数学': '你不是不合群，是不想为了合群而合群。',
+    '英语': '你不是没心没肺，是懒得把事往心里放。',
+    '物理': '你这种人，嘴不一定甜，但一定靠得住。',
+    '化学': '你让人舒服的地方，是你从不让人难堪。',
+    '生物': '你对世界还有一点天真的信任，这很珍贵。',
+    '政治': '你不是圆滑，你只是知道事情怎么办才成。',
+    '历史': '你看得有点太清楚了，所以偶尔会累。',
+    '地理': '你走过的那点苦，最后都变成了你的开阔。'
+  };
+
+  var PAIR_READING = {
+    '物理,化学': '物理和化学都讲理性，差别在“对谁理性”。物理的理性是对事的：把问题拆开、把局面稳住；化学的理性是对人的：知道火候、留有余地、让事情办得体面。你身上两种都有，只是谁更靠前。',
+    '生物,地理': '生物和地理都热爱生活，底色却不完全一样。生物的暖是往回收的：小、软、近，像家里那盏灯；地理的暖是往外走的：大、远、开阔，像见过风浪之后的海。连悲伤也不是同一种——一个是舍不得，一个是放不下远方。',
+    '历史,语文': '历史和语文都很深，但深的方向不同：历史深在对时代和人性的清醒，语文深在对具体那个人的体谅。',
+    '数学,物理': '数学和物理都讲理性，区别在于：数学的理性是自己跟世界讲道理，物理的理性是动手把世界摆平。',
+    '英语,政治': '英语和政治都外向，但一个靠真诚和开放，一个靠分寸和掌控。',
+    '化学,生物': '化学和生物都温柔，但化学的温柔是练出来的分寸，生物的温柔是没被磨掉的天真。',
+    '语文,地理': '语文和地理都藏着一点遥远的伤感，但语文收在人情里，地理散在天地间。',
+    '历史,政治': '历史和政治都懂人情世故，但历史往悲观里走，政治往掌控里走。',
+    '数学,历史': '数学和历史都不太爱凑热闹，只是数学图清静，历史图清醒。'
+  };
+
+  // 主科给测试者的三句话
+  var ADVICE = {
+    '语文': ['不用把所有人的情绪都接住，你也会累。', '你写下来比说出来容易，那就多写。', '找一个能读懂你半句话的人，比一屋子热闹重要。'],
+    '数学': ['你不需要解释自己为什么想一个人待着。', '把边界说清楚一次，比忍十次更有用。', '偶尔让人靠近一点，不会塌。'],
+    '英语': ['你的松弛很珍贵，但别把真正在意的事也一笑带过。', '给慢热的人多一点时间，他们不是不喜欢你。', '你可以不讨好任何人，包括那些“应该”讨好的。'],
+    '物理': ['你扛得住事，但不必什么都自己扛。', '有人要的不是解决方案，是一句“我在”。', '偶尔示弱，不会影响你的可靠。'],
+    '化学': ['你太会照顾场面，容易把自己的感受排到最后。', '不用每次都做那个圆场的人。', '你的浪漫需要有人珍惜，别只给不接的人。'],
+    '生物': ['你的天真不是缺点，是稀缺。', '别因为别人的冷漠，就把自己的柔软收起来。', '难过了就说出来，你不必永远当治愈别人的那个。'],
+    '政治': ['你看得清局，但别把所有人都当变量。', '偶尔不用赢，把事情做好也可以。', '你值得有一段不设防的关系。'],
+    '历史': ['你看得透，但别让看透变成看淡。', '记录一点开心的事，不只是沉重的。', '你不是冷漠，只是习惯先旁观——让人知道这一点。'],
+    '地理': ['你走得再远，也要允许自己回头看看。', '你的伤已经结痂了，不用总藏着。', '博爱很珍贵，也留一点给自己。']
+  };
+
+  var TRAIT_TEXT = {
+    'I': {
+      high: '人多的地方待久了，你得一个人缓一缓才回血。',
+      mid: '一个人待得住，热闹也接得住，看当天电量。',
+      low: '你是靠人回血的，独处久了会发闷。'
+    },
+    'R': {
+      high: '第一反应是先讲道理、划边界，情绪可以先放一放。',
+      mid: '讲道理，也讲感受，看场合切换。',
+      low: '你很难对别人的情绪无动于衷，做决定常常先问心。'
+    },
+    'C': {
+      high: '遇到事先想办法解决，抱怨对你来说很浪费时间。',
+      mid: '能解决就解决，解决不了就先看着。',
+      low: '你更愿意顺势而为，不执着把一切攥在手里。'
+    },
+    'W': {
+      high: '会为一点讲究和仪式感认真，日子要有点余味。',
+      mid: '日子平平也能过，偶尔想要一点仪式感。',
+      low: '你不太吃那一套，实在比花活重要。'
+    },
+    'G': {
+      high: '你想得比多数人远，也更容易想到事情的坏结局。',
+      mid: '偶尔会想远一点，但不至于被拖住。',
+      low: '你活得比较轻，不太翻旧账，也不担心以后。'
+    },
+    'B': {
+      high: '你装得下和自己不一样的人，很少急着评判。',
+      mid: '能理解大多数人的选择，也有自己的边界。',
+      low: '你的世界不大，但里面只放你挑过的人。'
+    }
+  };
+
+  // ---------------- 通用工具 ----------------
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  function fmt(s) {
+    return esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+  }
+  function pairKeyOf(a, b) {
+    var k1 = a + ',' + b, k2 = b + ',' + a;
+    return PAIR_READING[k1] ? k1 : (PAIR_READING[k2] ? k2 : null);
+  }
+
+  // ---------------- 答题 ----------------
+  function start() {
+    state.phase = 'main';
+    state.answers = [];
+    state.step = 0;
+    state.pair = null;
+    state.initial = null;
+    state.refined = null;
+    state.qids = E.drawQuestions();
+    state.locked = false;
+    show('quiz');
+    renderQuestion();
+  }
+
+  function renderQuestion() {
+    var isRefine = state.phase === 'refine';
+    var ids = isRefine ? state.refineIds : state.qids;
+    if (!ids || !ids.length) { return; }
+    var total = ids.length;
+    var q = E.getQuestion(ids[state.step]);
+    $('q-count').innerHTML = isRefine
+      ? '细化 <b>' + (state.step + 1) + '</b> / ' + total
+      : '第 <b>' + (state.step + 1) + '</b> / ' + total + ' 题';
+    $('q-hint').textContent = isRefine ? '这几道更贴近你的犹豫处' : '凭第一反应选';
+    $('q-progress').style.width = (state.step / total * 100) + '%';
+    $('btn-back').classList.toggle('hidden', state.step === 0);
+
+    $('q-title').textContent = q.q;
+    var box = $('q-options');
+    box.innerHTML = '';
+    var letters = ['A', 'B', 'C', 'D'];
+    q.opt.forEach(function (o, oi) {
+      var btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.type = 'button';
+      btn.innerHTML = '<span class="opt-key">' + letters[oi] + '</span><span class="opt-text">' + esc(o.text) + '</span>';
+      btn.addEventListener('click', function () { pick(oi, btn); });
+      box.appendChild(btn);
+    });
+    var card = $('q-card');
+    card.style.animation = 'none';
+    void card.offsetWidth;
+    card.style.animation = '';
+  }
+
+  function pick(oi, btn) {
+    if (state.locked) return;
+    state.locked = true;
+    btn.classList.add('picked');
+    var ids = state.phase === 'refine' ? state.refineIds : state.qids;
+    var q = E.getQuestion(ids[state.step]);
+    state.answers.push({
+      id: q.id,
+      oi: oi,
+      mult: state.phase === 'refine' ? E.CFG.REFINE_MULT : 1
+    });
+    setTimeout(function () {
+      state.step++;
+      state.locked = false;
+      if (state.step >= ids.length) {
+        if (state.phase === 'refine') finishRefine();
+        else finishMain();
+      } else {
+        renderQuestion();
+      }
+    }, 240);
+  }
+
+  function goBack() {
+    if (state.locked) return;
+    var ids = state.phase === 'refine' ? state.refineIds : state.qids;
+    if (state.step <= 0) return;
+    state.answers.pop();
+    state.step--;
+    renderQuestion();
+  }
+
+  // ---------------- 主测结束 ----------------
+  function finishMain() {
+    var result = E.finalize(state.answers, null);
+    var amb = E.detectAmbiguity(result);
+    state.initial = result;
+    if (amb) {
+      state.pair = amb.pair;
+      state.refineIds = E.buildRefine({ answers: state.answers, pair: amb.pair });
+      show('choice');
+    } else {
+      renderResult(result, null);
+    }
+  }
+
+  function startRefine() {
+    if (!state.refineIds || !state.refineIds.length) { return; }
+    state.phase = 'refine';
+    state.step = 0;
+    state.answers = state.answers.filter(function (a) { return a.mult === 1; });
+    show('quiz');
+    renderQuestion();
+  }
+
+  function finishRefine() {
+    var refined = E.finalize(state.answers, state.pair);
+    state.refined = refined;
+    renderResult(refined, state.initial);
+  }
+
+  function directResult() {
+    renderResult(state.initial, null);
+  }
+
+  // ---------------- 结果渲染 ----------------
+  function renderResult(result, initial) {
+    state.phase = 'result';
+    state.result = result;
+    var ranked = result.ranked;
+    var main = ranked[0].name;
+    var sub = ranked[1].name;
+    var meta = E.SUBJECTS[main];
+
+    // 主视觉
+    document.documentElement.style.setProperty('--accent', meta.color);
+    $('res-name').textContent = main;
+    $('res-sub').innerHTML = '底色副调：<b>' + sub + '</b>';
+    $('res-tags').innerHTML = meta.tags.map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('');
+
+    // 细化标签 / 变化说明
+    var badge = $('res-badge-wrap');
+    var change = $('res-change');
+    badge.innerHTML = '';
+    change.textContent = '';
+    if (initial) {
+      badge.innerHTML = '<span class="res-badge">经 5 道细化题校准</span>';
+      if (state.pair && E.stillClose(result, state.pair)) {
+        change.textContent = '细化之后，两股底色几乎完全等重——你更像一个站在中间的人。';
+      } else if (initial.ranked[0].name !== main) {
+        change.textContent = '细化之前，你的主调是「' + initial.ranked[0].name + '」。';
+      } else {
+        change.textContent = '5 道细化题看下来，主调没变，反而更稳了。';
+      }
+    }
+
+    // 解析正文
+    var pairKey = pairKeyOf(main, sub);
+    var reading = pairKey ? PAIR_READING[pairKey]
+      : '在你身上，' + ROLES[main] + '的那一面，和' + ROLES[sub] + '的那一面，是互相递话的：主调管方向，副调替你兜住主调顾不上的地方。';
+    var html = '';
+    html += '<p class="lead">你的性格底层，更像<b>【' + main + '】</b>这一科。</p>';
+    html += '<p>' + fmt(meta.desc) + '</p>';
+    html += '<p class="lead" style="margin-top:24px">副调是<b>【' + sub + '】</b>。</p>';
+    html += '<p>' + fmt(E.SUBJECTS[sub].desc) + '</p>';
+    html += '<p style="margin-top:24px"><b>两色混在一起时——</b></p>';
+    html += '<p>' + fmt(reading) + '</p>';
+    $('res-desc').innerHTML = html;
+
+    // 九科底色条
+    var scores = ranked.map(function (x) { return x.score; });
+    var lo = Math.min.apply(null, scores);
+    var hi = Math.max.apply(null, scores);
+    var span = (hi - lo) || 1;
+    var barsHtml = ranked.map(function (x, i) {
+      var rel = (x.score - lo) / span * 100;
+      var label = i === 0 ? '主调' : (i === 1 ? '副调' : (rel >= 55 ? '有底色' : (rel >= 25 ? '一点' : '淡')));
+      return '<div class="bar-row' + (i === 0 ? ' top' : '') + '">' +
+        '<div class="bar-name">' + x.name + '</div>' +
+        '<div class="bar-track"><div class="bar-fill" data-w="' + rel.toFixed(1) + '"></div></div>' +
+        '<div class="bar-val">' + label + '</div>' +
+        '</div>';
+    }).join('');
+    $('res-bars').innerHTML = barsHtml;
+    requestAnimationFrame(function () {
+      var fills = $('res-bars').querySelectorAll('.bar-fill');
+      for (var i = 0; i < fills.length; i++) fills[i].style.width = fills[i].getAttribute('data-w') + '%';
+    });
+
+    // 三句话
+    $('res-advice').innerHTML = (ADVICE[main] || []).map(function (t, i) {
+      return '<li><span>0' + (i + 1) + '</span><p>' + esc(t) + '</p></li>';
+    }).join('');
+
+    // 六维雷达 + 解读
+    drawRadar(result, main);
+    $('legend-sub').textContent = main + '典型曲线';
+    var tn = result.tn;
+    var traitHtml = E.TRAITS.map(function (t, i) {
+      var v = tn[t];
+      var level = v > 0.3 ? 'high' : (v < -0.3 ? 'low' : 'mid');
+      var pct = Math.max(3, Math.min(100, (v + 1) / 2 * 100));
+      return '<div class="trait-item">' +
+        '<div class="trait-head"><span>' + E.TRAIT_LABEL[i] + '</span><em>' + (v > 0.3 ? '偏强' : v < -0.3 ? '偏弱' : '居中') + '</em></div>' +
+        '<div class="trait-track"><div class="trait-fill" data-w="' + pct.toFixed(1) + '"></div></div>' +
+        '<div class="trait-desc">' + TRAIT_TEXT[t][level] + '</div>' +
+        '</div>';
+    }).join('');
+    $('res-traits').innerHTML = traitHtml;
+    requestAnimationFrame(function () {
+      var fills = $('res-traits').querySelectorAll('.trait-fill');
+      for (var i = 0; i < fills.length; i++) fills[i].style.width = fills[i].getAttribute('data-w') + '%';
+    });
+
+    // 结尾一句
+    $('res-quote').innerHTML = '“' + esc(QUOTES[main]) + '”';
+    show('result');
+  }
+
+  // ---------------- 雷达图 ----------------
+  var DIM_SHORT = ['独处倾向', '冷理性', '建设掌控', '浪漫温度', '深沉重量', '包容博爱'];
+  function drawRadar(result, mainName) {
+    var canvas = $('radar');
+    var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    var W = 420, H = 380;
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    var ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+
+    var cx = W / 2, cy = H / 2 + 4;
+    var radius = 128;
+    var n = 6;
+    var step = Math.PI * 2 / n;
+    function pt(i, val) {
+      var ang = i * step - Math.PI / 2;
+      var r = val / 10 * radius;
+      return { x: cx + r * Math.cos(ang), y: cy + r * Math.sin(ang) };
+    }
+
+    // 网格
+    ctx.strokeStyle = '#e2dacb';
+    ctx.lineWidth = 1;
+    for (var ring = 1; ring <= 5; ring++) {
+      ctx.beginPath();
+      for (var i = 0; i < n; i++) {
+        var p = pt(i, ring * 2);
+        if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+      }
+      ctx.closePath();
+      ctx.stroke();
+    }
+    for (var j = 0; j < n; j++) {
+      var e = pt(j, 10);
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(e.x, e.y); ctx.stroke();
+    }
+
+    // 轴标签
+    ctx.fillStyle = '#8b857a';
+    ctx.font = '11.5px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (var k = 0; k < n; k++) {
+      var lp = pt(k, 10);
+      var dx = lp.x - cx, dy = lp.y - cy;
+      var len = Math.sqrt(dx * dx + dy * dy) || 1;
+      var lx = cx + dx / len * (radius + 30);
+      var ly = cy + dy / len * (radius + 24);
+      ctx.fillText(DIM_SHORT[k], lx, ly);
+    }
+
+    var userVals = E.TRAITS.map(function (t) { return Math.max(0.5, Math.min(10, 5 + 5 * result.tn[t])); });
+    var ideal = E.SUBJECTS[mainName].ideal;
+    var subVals = ideal.map(function (v) { return Math.max(0.5, Math.min(10, 5 + 5 * v)); });
+
+    function poly(vals, fill, stroke, dashed) {
+      ctx.beginPath();
+      for (var i = 0; i < n; i++) {
+        var p = pt(i, vals[i]);
+        if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+      }
+      ctx.closePath();
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 2;
+      if (dashed) ctx.setLineDash([5, 5]); else ctx.setLineDash([]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    poly(subVals, 'rgba(160,120,70,.10)', 'rgba(164,120,74,.65)', true);
+    poly(userVals, 'rgba(29,28,26,.14)', 'rgba(29,28,26,.85)', false);
+
+    // 顶点小点
+    for (var m = 0; m < n; m++) {
+      var pp = pt(m, userVals[m]);
+      ctx.beginPath();
+      ctx.arc(pp.x, pp.y, 2.6, 0, Math.PI * 2);
+      ctx.fillStyle = '#1d1c1a';
+      ctx.fill();
+    }
+  }
+
+  // ---------------- 事件 ----------------
+  $('btn-start').addEventListener('click', start);
+  $('btn-back').addEventListener('click', goBack);
+  $('btn-direct').addEventListener('click', directResult);
+  $('btn-refine').addEventListener('click', startRefine);
+  $('btn-restart').addEventListener('click', function () {
+    state.phase = 'cover';
+    state.answers = [];
+    state.step = 0;
+    state.initial = null;
+    state.refined = null;
+    state.pair = null;
+    state.refineIds = null;
+    state.locked = false;
+    show('cover');
+  });
+
+  // 键盘 1-4 快捷键（可选）
+  document.addEventListener('keydown', function (e) {
+    if (state.phase !== 'main' && state.phase !== 'refine') return;
+    if (screens.quiz.classList.contains('active') === false) return;
+    var idx = ['1', '2', '3', '4'].indexOf(e.key);
+    if (idx < 0) return;
+    var btns = $('q-options').querySelectorAll('.opt');
+    if (btns[idx]) btns[idx].click();
+  });
+})();
+
+</script>
+</body>
+</html>
